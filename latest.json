@@ -1,12 +1,12 @@
 {
   "product": "PixelClock",
-  "version": 27,
+  "version": 29,
   "chip": "ESP32",
   "channel": "stable",
   "url": "https://dorya44.github.io/PixelClock/Clock-OTA.bin",
-  "sha256": "63152588c124d235ae59e06663da0b1f0d9efeb73fef449a401662b33bad0cb5",
-  "size": 1366944,
+  "sha256": "2dca1522536448d53c2cf4c4ba8172930ab2e4e274f2c378c275bf3029857c33",
+  "size": 1367888,
   "changes": [
-    "Проверочный выпуск для онлайн-обновления с исправленным загрузчиком Plus 26."
+    "Исправлено наложение старого изображения в веб-превью при переключении режимов сенсорной кнопкой."
   ]
 }
