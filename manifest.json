@@ -1,6 +1,6 @@
 {
   "name": "PixelClock Plus",
-  "version": "26",
+  "version": "27",
   "builds": [
     {
       "chipFamily": "ESP32",

@@ -1,13 +1,12 @@
 {
   "product": "PixelClock",
-  "version": 26,
+  "version": 27,
   "chip": "ESP32",
   "channel": "stable",
   "url": "https://dorya44.github.io/PixelClock/Clock-OTA.bin",
-  "sha256": "156a07d43975db43aaf5c8853f1ba7ee9d510ea3b47dddb770f8bea53680de61",
-  "size": 1367008,
+  "sha256": "63152588c124d235ae59e06663da0b1f0d9efeb73fef449a401662b33bad0cb5",
+  "size": 1366944,
   "changes": [
-    "Исправлено чтение прошивки при онлайн-обновлении.",
-    "Загрузка ожидает данные при кратких паузах соединения."
+    "Проверочный выпуск для онлайн-обновления с исправленным загрузчиком Plus 26."
   ]
 }
