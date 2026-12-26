@@ -1,0 +1,15 @@
+{
+  "name": "PixelClock Plus",
+  "version": "21",
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "Clock-USB.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

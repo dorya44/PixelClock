@@ -1,0 +1,2 @@
+8659fa9c09b2bf4c3c38538ca65d3e6f0eed381639b0e99b0b5a1ec2c37d3509  Clock-OTA.bin
+f6e116af9370f96a22b2b1ff7c68565edbfcce391cbe4aeb2d4f846cce684596  Clock-USB.bin
