@@ -2,6 +2,8 @@
 
 Часы на ESP32-WROOM-32 с цветными матрицами WS2812B, погодой, календарём и управлением через браузер. На двух матрицах экраны чередуются. С третьей или четвёртой панелью часы остаются слева, а справа сменяются секунды, погода и показания датчиков.
 
+**[Установить через USB](https://dorya44.github.io/PixelClock/)** · [Скачать OTA](https://github.com/dorya44/PixelClock/releases/latest/download/Clock-OTA.bin) · [Схема PDF](Wiring.pdf)
+
 [Выпуски](https://github.com/dorya44/PixelClock/releases) · [История изменений](CHANGELOG.md)
 
 ## Первый запуск
