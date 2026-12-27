@@ -1,0 +1,1330 @@
+<!doctype html><html lang=uk><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Pixel Clock · Налаштування</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAS0lEQVR42mNgoAXwuLDlPzZMtGYBeX2smKAh+DQTNASb5s+//xNnCC6bcRmAYQhNDUDGJBtAdGAOvAGkGkJSWqBqaiQpP5CdmUgFAFu6Gh0x3/2JAAAAAElFTkSuQmCC">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:auto;max-width:1140px;background:#0a101a;color:#eff6ff;padding:20px;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.7px}h1 span{font:12px monospace;color:#69e9c9;letter-spacing:1px}
+#link{font-size:13px;color:#ffbb71}#link.online{color:#65e4c3}
+#statusline{margin:6px 0 15px;color:#bbe0eb;overflow-wrap:anywhere}
+nav{background:#111b29;padding:4px;gap:4px;border-radius:13px;margin-bottom:12px}
+button{color:#b6c9df;background:transparent;border:0;cursor:pointer;font:600 14px system-ui;border-radius:9px;padding:10px 12px}
+nav button{flex:1}nav button[aria-pressed=true]{background:#234346;color:#83ffdd}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.55}
+section,article,.grid,.layout{display:grid;gap:12px}
+section{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#oledSettings{grid-column:1/-1}
+[hidden]{display:none!important}
+article{background:#141f2e;border:1px solid #273548;border-radius:15px;padding:16px;align-content:start}
+.layout{align-content:start}
+h2{font-size:17px;letter-spacing:-.25px}h2 span{font-weight:400;font-size:13px;color:#8ba0b7}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid label{display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.timers{grid-template-columns:repeat(4,minmax(0,1fr))}
+label{display:block;color:#c3d1e2;font-size:13px}
+input,select{display:block;margin:4px 0 0;width:100%;border:1px solid #32435a;border-radius:8px;background:#0c1522;color:#f4faff;padding:6px 9px;font:15px system-ui;height:38px}
+input[type=time]{appearance:none}input[type=color]{padding:3px;cursor:pointer}input[type=range]{accent-color:#69e9c9;padding:0;cursor:pointer}
+output{position:absolute;right:0;top:0;color:#72f2ce}
+.full{grid-column:1/-1}
+small,p,a,#notice{font-size:13px;color:#9fb4cc;overflow-wrap:anywhere}
+a,#raw,#luxline,#netName{color:#73e8d0}
+#faceSample{display:block;max-width:260px;width:100%;background:#080f19;border-radius:9px;align-self:center;justify-self:center}
+.primary{background:#71edcc;color:#092420}
+#notice:not(:empty){margin:0 0 12px;color:#ffbb71}
+input:focus,select:focus,button:focus-visible{outline:2px solid #64d9c5}
+@media(max-width:960px){.timers{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:780px){section{grid-template-columns:1fr}body{max-width:620px;padding:12px 10px 90px}article{padding:13px}input,select{font-size:16px;height:40px}nav{position:sticky;top:0;z-index:3}nav button{font-size:13px;padding:10px 2px}h1{font-size:20px}#statusline{font-size:12px}#link{font-size:12px}.grid{gap:9px}.timers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.timers{grid-template-columns:repeat(2,minmax(0,1fr))}label{font-size:12px}h1 span{display:none}}
+
+.clockSlot{width:100%;max-width:260px;aspect-ratio:2;place-self:center}
+#clockZoom{display:grid;place-items:center;position:relative;width:100%;height:100%;padding:0;cursor:zoom-in;touch-action:manipulation;background:#080f19;filter:none}
+#clockZoom:after{content:"";position:absolute;top:7px;right:7px;width:13px;height:13px;background:linear-gradient(#abcddf,#abcddf) left top,linear-gradient(#abcddf,#abcddf) right top,linear-gradient(#abcddf,#abcddf) left bottom,linear-gradient(#abcddf,#abcddf) right bottom;background-repeat:no-repeat;background-size:5px 2px;border-left:2px solid #abcddf;border-right:2px solid #abcddf;clip-path:polygon(0 0,100% 0,100% 36%,80% 36%,80% 64%,100% 64%,100% 100%,0 100%,0 64%,20% 64%,20% 36%,0 36%)}
+#clockZoom.expanded{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;background:#03070b;border-radius:0;cursor:zoom-out;outline:none}
+#clockZoom.expanded:after{display:none}
+#clockZoom.expanded #faceSample{max-width:none;width:min(100vw,var(--limit,200vh));width:min(100vw,var(--limitD,200dvh));height:auto;border-radius:0;background:#03070b}
+html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
+.tint{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:end;gap:5px}.tint input[type=color]{width:38px;height:38px;padding:3px;cursor:pointer}@media(max-width:780px){.timers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.timers{margin-top:10px;gap:8px}
+.slot{background:#0c1925;border:1px solid #30495c;border-radius:12px;padding:7px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.slot label{min-width:0;font-size:13px}
+.slot .actions15{display:flex;gap:3px;align-items:center}
+.slot button,#defaultOrder{margin:0;padding:4px 8px;width:auto;background:#193349;color:#98eada;font-size:14px;min-height:32px}
+.slot .grip{touch-action:none;cursor:grab;flex:1;text-align:left;user-select:none}
+.slot button:disabled{opacity:.35}
+.slot.lift{opacity:.55}.slot.aim{outline:2px solid #66edce;background:#184144}
+#calMirror{display:block;max-width:100%;height:132px;width:100%;object-fit:contain;border-radius:12px;background:#040a10;margin-bottom:12px}
+.row16{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row16>*{flex:1;min-width:80px}.row16 button,.item16 button{padding:8px;font-size:13px}
+.row16 label{display:flex;align-items:center;gap:5px}
+#annual16{width:18px;height:18px;accent-color:#74ebd0}
+.item16{padding:10px 0;border-top:1px solid #365061;overflow-wrap:anywhere}
+.item16 button{margin:5px 4px 0 0}
+#calendarTab article{min-width:0}
+#personal16,#holidays16{max-height:410px;overflow:auto}
+#calendarTab p{margin:5px 0;color:#f6d18b;font-size:13px}
+@media(max-width:540px){nav{flex-wrap:wrap}nav button{font-size:12px;padding:8px 4px;min-width:40%}}
+
+#clockSettings{grid-column:1/-1;width:100%}
+#clockSettings select{width:100%}
+#hourlyForecast table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.88rem}
+#hourlyForecast th,#hourlyForecast td{text-align:left;padding:5px;border-bottom:1px solid #32435a}
+#hourlyForecast td:first-child{white-space:nowrap}
+#webTouch{background:#71edcc;color:#092420;border:1px solid #a3ffe6;font-weight:700;box-shadow:0 0 0 2px #71edcc33;padding:10px 14px;touch-action:none;user-select:none}
+#webTouch:active{background:#43c4a6;transform:translateY(1px)}
+#webTouch:disabled{box-shadow:none;opacity:.55}
+.headerActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#feedback{font-size:13px;text-decoration:none;white-space:nowrap}
+#feedback:hover{text-decoration:underline}
+.fold{border:1px solid #304156;border-radius:10px;padding:9px 11px;min-width:0}
+.fold>summary{cursor:pointer;color:#a9dece;font-size:14px;font-weight:600}
+.fold[open]>summary{margin-bottom:10px}
+.foldBody{margin-top:10px}
+.fold>small,.fold>p{display:block;margin-top:8px}
+.calendarColumn{display:grid;gap:12px;align-content:start;min-width:0}
+.updateHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#updateBox{gap:8px}
+#check22{margin-left:auto;padding:8px 13px;border:1px solid #a3ffe6;box-shadow:0 0 0 2px #71edcc22}
+#updateBox #status22:empty,#updateBox #at22:empty{display:none}
+#install22{justify-self:end}
+@media(max-width:780px){
+ #calendarTab:not([hidden]){display:flex;flex-direction:column;align-items:stretch}
+ #calendarTab .calendarColumn{display:contents}
+ #tickerCard{order:1}#personalCard{order:2}#eventsCard{order:3}#holidayCard{order:4}
+}
+.frameHeading small{text-align:right}
+#matrixFps{white-space:nowrap}
+.oledPreview{position:relative;background:#03080c;border:1px solid #284258;border-radius:10px;overflow:hidden;aspect-ratio:2;width:min(100%,256px);margin:2px 0 5px}
+.oledPreview canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.oledPreview small{position:absolute;inset:0;display:grid;place-items:center;text-align:center;margin:0;padding:4px}
+</style>
+<style>
+    #demoBanner{border:1px solid #3b716d;background:#112e35;border-radius:14px;padding:14px;margin:0 0 16px;display:grid;gap:7px}
+    #demoBanner strong{color:#82f4d6;font-size:18px}#demoBanner p{color:#bddbdc}
+    #demoBanner .demoActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    #demoBanner select{width:auto;margin:0}#demoBanner button{border:1px solid #47726e}
+    #updateBox,#accessBox,#feedback{display:none!important}
+    </style><aside id="demoBanner"><strong>Демонстрація PixelClock</strong><p>Усі показання вигадані. Налаштування діють лише в цьому браузері. Зміни налаштування або натисни й утримуй кнопку годинника.</p>
+    <div class="demoActions"><select id="demoLang" aria-label="Language"><option value="demo.html">Русский</option><option value="demo-uk.html">Українська</option><option value="demo-en.html">English</option></select><button id="demoReset" type="button">Скинути демо</button></div></aside><header><h1>Pixel Clock <span><b id=sizeLabel>32 × 16</b> / <b id=fwLabel>…</b></span></h1>
+<div class=headerActions><div id=link>● Підключення…</div></div></header>
+<p id=statusline>Отримую дані годинника…</p>
+<p role=status id=notice></p>
+<nav><button type=button aria-pressed=true>Екран</button><button type=button aria-pressed=false>Датчики</button><button type=button aria-pressed=false>Події</button><button type=button aria-pressed=false>Пристрій</button></nav>
+<form id=f method=post action=/save>
+<section>
+<div class=layout>
+<article><div class="line frameHeading"><h2>Циферблат</h2><small><span id=frameStatus>Отримую кадр…</span> <span id=matrixFps title="Кадри, успішно передані на матриці за останню секунду">· — кадр/с</span></small></div>
+<div class=grid><div class=clockSlot><button type=button id=clockZoom aria-expanded=false title="Розгорнути циферблат" aria-label="Розгорнути циферблат"><canvas id=faceSample width=1280 height=640 aria-label="Поточне зображення на матрицях годинника"></canvas></button></div>
+<div><button id=webTouch type=button style="touch-action:none;user-select:none" aria-label="Кнопка годинника">Кнопка годинника</button>
+<small id=touchStatus role=status>Торкніться, щоб змінити екран. Утримуйте 1,5 с для нічного режиму.</small></div>
+<div class=grid id=clockSettings><label id=sideChoice hidden>Режим матриць<select name=sideMode><option value=0>По колу<option value=14>Усі екрани рухомим рядком<option value=13>Лише годинник · по центру<option value=1>Секунди<option value=2>Надворі<option value=3>Температура вдома<option value=6>Вологість удома<option value=11>Вологість надворі<option value=7>Тиск<option value=8>Календар<option value=15>Прогноз погоди<option value=4>Колірна хвиля<option value=5>Тест панелей</select></label><label id=mainChoice>Режим<select name=mode><option value=0>По колу<option value=14>Усі екрани рухомим рядком<option value=1>Годинник<option value=2>Надворі<option value=3>Температура вдома<option value=6>Вологість удома<option value=11>Вологість надворі<option value=7>Тиск<option value=8>Календар<option value=15>Прогноз погоди<option value=4>Колірна хвиля<option value=5>Тест панелей</select></label><label>Шрифт годинника<select name=face><option value=0>Великий<option value=1>Семисегментний<option value=2>Тонкий 5 × 7</select></label><label>Синя смуга секунд<select name=bar><option value=0>Приховати<option value=1>Показати</select></label><label>Колір годинника<input type=color name=color value="#36ffce"></label></div></article>
+<article><h2>Заставка</h2>
+<div class=grid><label>Тло годинника<select name=saveKind><option value=0>Вимкнено<option value=1>Камін<option value=2>За погодою<option value=3>Вода<option value=4>Зоряне небо<option value=5>Дощ<option value=6>Північне сяйво<option value=7>Свічка</select></label>
+<label id=firePaletteField hidden>Колір каміна<select name=firePalette><option value=0>Класичний<option value=1>Синій<option value=2>Зелений</select></label>
+<label>Затримка бездіяльності, хв<input type=number name=saveDelay min=0 max=60 step=1 required value=0></label>
+<label>Швидкість · 1–5<input type=range name=saveSpeed min=1 max=5 step=1 value=3 oninput="this.nextElementSibling.value=this.value"><output>3</output></label>
+<label>Яскравість тла, %<input type=range name=saveLevel min=5 max=100 step=5 value=30 oninput="this.nextElementSibling.value=this.value"><output>30</output></label></div>
+<small>За 0 хвилин тло видно на екрані годинника. Із затримкою годинник розгортається на всю ширину після бездіяльності. Натискання кнопки або зміна налаштування починає відлік заново. Дані погоди надає Open-Meteo.</small></article>
+
+</div>
+<div class=layout>
+<article><h2>Анімація</h2><div class=grid><label>Ефект екрана<select name=fx><option value=0>Без ефекту<option value=1>Веселка<option value=2>Сніг</select></label><label>Перехід між екранами<select name=motion><option value=0>Без переходу<option value=1 selected>Плавна зміна<option value=2>Зсув ліворуч<option value=3>Зсув угору<option value=4>Від центру<option value=5>Піксельна мозаїка<option value=6>Чергувати всі п’ять</select></label><label class=full>Перехід, мс<input type=range min=150 max=900 step=50 name=speedMs value=500 oninput="this.nextElementSibling.value=this.value"><output>500</output></label></div></article>
+<article><h2>Яскравість <span id=luxline></span></h2>
+<div class=grid><label>Регулювання яскравості<select name=autoLux><option value=1>Авто · GY-49<option value=0>Вручну</select></label><label>Яскравість<input type=range min=1 max=32 value=12 name=light oninput="this.nextElementSibling.value=this.value"><output>12</output></label><label>Мінімум у темряві · 1–32<input type=number name=dimFloor required min=1 max=32 value=2></label><label>Поріг, лк<input required type=number name=luxMax value=500 min=5 max=10000 step=1></label></div>
+<small>В автоматичному режимі повзунок задає максимум. Що нижчий поріг у люксах, то швидше годинник його досягає.</small></article>
+<article><h2>Нічний режим</h2><div class=grid><label>Нічне обмеження<select name=night><option value=1>Увімкнено<option value=0>Вимкнено</select></label><label>Межа вночі, 1–32<input required type=number name=nightMax value=5 min=1 max=32 step=1></label><label>Початок<input required name=from type=time value="23:00"></label><label>Кінець<input required name=until type=time value="07:00"></label></div></article>
+</div>
+<article class=full><h2><b id=cycleTitle>Показ по колу</b> <span>Екрани в секундах, події в циклах · 0 вимикає</span></h2><div id=textCycleSettings class=grid hidden>
+<label class=full>Швидкість тексту, пікс/с<input type=range name=textSpeed value=16 min=6 max=60 step=1 oninput="this.nextElementSibling.value=this.value"><output>16</output></label>
+<label id=textClockSetting>Час показу годинника, с<input type=number name=textClockSec value=60 min=1 max=3600 required></label>
+<label id=textPauseSetting>Пауза між екранами, с<input type=number name=textPause value=2 min=0 max=30 required></label>
+<small id=forecastScrollHelp class=full hidden>На чотирьох матрицях прогноз прокручується праворуч тонким шрифтом. У циклі рядок завершує щонайменше один прохід.</small>
+</div><input type=hidden name=cycleOrder value="0123456789"><small>Перетягніть за ⠿ або натисніть стрілку. <button id=defaultOrder type=button>Початковий порядок</button></small><div class="grid timers"><div class=tint id=secondsLabel hidden><label>Секунди<input required type=number name=secRight value=5 min=0 max=600 step=1></label><input type=color name=colRight aria-label="Колір · Секунди" title="Колір · Секунди"></div><label id=timeLabel>Годинник<input required type=number name=secTime value=20 min=0 max=600 step=1></label><div class=tint><label>Погода<input required type=number name=secSky value=5 min=0 max=600 step=1></label><input type=color name=colSky aria-label="Колір · Погода" title="Колір · Погода"></div><div class=tint><label>Температура<input required type=number name=secHome value=5 min=0 max=600 step=1></label><input type=color name=colHome aria-label="Колір · Температура" title="Колір · Температура"></div><div class=tint><label>Вологість удома<input required type=number name=secRH value=4 min=0 max=600 step=1></label><input type=color name=colRH aria-label="Колір · Вологість удома" title="Колір · Вологість удома"></div><div class=tint><label>Вологість надворі<input required type=number name=secOutRH value=4 min=0 max=600 step=1></label><input type=color name=colOutRH aria-label="Колір · Вологість надворі" title="Колір · Вологість надворі"></div><div class=tint><label>Тиск<input required type=number name=secPres value=4 min=0 max=600 step=1></label><input type=color name=colPres aria-label="Колір · Тиск" title="Колір · Тиск"></div><div class=tint><label>Календар<input required type=number name=secDate value=5 min=0 max=600 step=1></label><input type=color name=colDate aria-label="Колір · Календар" title="Колір · Календар"></div><label>Колірна хвиля<input required type=number name=secWave value=0 min=0 max=600 step=1></label><div class=tint><label>Прогноз погоди<input required type=number name=secForecast value=5 min=0 max=600 step=1></label><input type=color name=colForecast value="#36ffce" aria-label="Колір прогнозу" title="Колір прогнозу"></div><label title="1 — кожен цикл, 5 — кожен п’ятий, 0 — вимкнути">Події · раз на N циклів<input required type=number name=eventEvery value=5 min=0 max=99 step=1></label></div><small id=textCycleHelp hidden>Спочатку показується годинник, потім решта екранів проходить по одному разу на всю ширину. Значення 0 вимикає екран. Пауза 0 прибирає проміжок між рядками.</small><small>Рядок подій прокручується повністю. Якщо подій немає, годинник переходить до наступної картки.</small></article>
+</section>
+<section hidden>
+<div class=layout>
+<article><h2>Домашні датчики</h2><p id=raw></p>
+<div class=grid><label>Поправка, °C<input required type=number name=tBias value=0 min=-15 max=15 step=0.1></label><label>Вологість, в. п.<input required type=number name=hBias value=0 min=-40 max=40 step=0.1></label><label>Поправка, гПа<input type=number id=hp required min=-200 max=200 step=any value=0></label><label>Поправка, мм рт. ст.<input type=number id=mmHg required min=-150 max=150 step=any value=0></label></div>
+<input type=hidden name=pBias value=0>
+<label>Одиниці тиску на екрані та в браузері<select name=mm><option value=0>гПа<option value=1>мм рт. ст.</select></label>
+<small>Поправка дорівнює показу еталона мінус показ датчика. Для тиску достатньо заповнити одне поле.</small><p id=probeLine></p></article>
+<article><h2>Прогноз на 12 годин</h2>
+<div class=grid><label>Режим прогнозу<select name=forecastMode><option value=0>Авто<option value=1>Open-Meteo<option value=2>Замбретті</select></label>
+<label>Висота над рівнем моря, м<input type=number name=forecastHeight min=-400 max=2500 step=1></label></div>
+<small>Авто використовує свіжий прогноз Open-Meteo й перемикається на Замбретті, коли він недоступний. Для Замбретті вкажіть висоту й дайте годиннику зібрати 3 години показань тиску.</small>
+<p>Джерело прогнозу · <b id=forecastSource>—</b></p><p id=localForecast role=status>—</p><small id=forecastDelta></small>
+<details id=hourlyForecast hidden><summary>Погодинний прогноз</summary>
+<table><thead><tr><th>Місцевий час</th><th>°C</th><th>Погода</th><th>Імовірність опадів, %</th></tr></thead><tbody id=forecastHours></tbody></table></details></article>
+</div>
+<article><h2>Час і погода</h2>
+<label>Резервний годинник DS3231<select name=rtcOn><option value=0>Вимкнено<option value=1>Увімкнено · 0x68</select></label>
+<p id=rtcStatus></p><small>Вмикайте лише для DS3231. Модуль зберігає UTC й отримує час вручну або після синхронізації з мережею.</small>
+<div class=grid><label>Часовий пояс<select name=timeZone><option value=fixed>Ручний зсув<option value=Europe/Kyiv>Europe/Kyiv · Київ<option value=UTC>UTC</select></label>
+<label id=clockFixedOffset>Зсув від UTC, хв<input type=number required min=-720 max=840 name=zone value=0></label></div>
+<small id=clockOffsetNow></small>
+<details class=fold><summary>Встановити час вручну</summary>
+<small id=clockReading47>Отримую час годинника…</small>
+<label>Дата й час у часовому поясі PixelClock<input type=datetime-local id=clockEntry47 step=1 min="2024-01-01T00:00" max="2099-12-31T23:59:59"></label>
+<div class="grid foldBody"><button class=primary type=button id=clockSet47 disabled>Встановити</button><button type=button id=clockBrowser47 disabled>Взяти час із цього пристрою</button></div>
+<small>Час із телефона чи комп’ютера береться разом із датою. Часовий пояс PixelClock задається окремо.</small>
+<p id=clockStatus47 role=status></p></details>
+<div class=grid><label>Широта<input type=number step=any min=-90 max=90 name=lat placeholder="55.75"></label><label>Довгота<input type=number step=any min=-180 max=180 name=lon placeholder="37.62"></label></div>
+<small>Укажіть обидві координати для прогнозу. Дані <span>Open-Meteo</span>.</small><p id=wx></p><p id=wxAt></p><p id=outRH></p><small>Помаранчевий будинок позначає вологість удома, блакитна хмара з краплями — вологість надворі. Годинник перевіряє погоду кожні 15 хвилин. У разі помилки повторює запит через 2 хвилини.</small><button type=button id=getSky>Оновити погоду через браузер</button><small>Якщо годинник не отримав погоду, відкрита сторінка запитає її в Open-Meteo за збереженими координатами.</small><small id=wxNote></small></article>
+</section>
+<section hidden id=calendarTab>
+<div class=calendarColumn>
+<article id=tickerCard><div class=line><h2>Рухомий рядок</h2><small id=runState></small></div>
+<canvas id=calMirror width=640 height=160></canvas>
+<label>Повідомлення на матриці<input id=msg16 maxlength=150 placeholder="З днем народження!"></label>
+<div class=row16><button type=button class=primary id=send16>Надіслати</button><button type=button id=demo16>Тест із прапором</button><button type=button id=stop16>Зупинити</button></div>
+<small>До 150 символів. Кирилиця, латиниця та цифри. Нове повідомлення замінює поточне.</small>
+<p id=msgStatus role=status></p></article>
+<article id=holidayCard><h2>Свята · <span>Nager.Date</span></h2>
+<div class=row16><select id=country16 aria-label="Країна"><option value=UA>Україна<option value=RU>Росія</select><select id=year16 aria-label="Рік"></select><button type=button id=refresh16>Оновити</button></div>
+<details class=fold><summary>Перелік і редагування свят</summary><label>Фільтр списку<select id=filter17><option value=all>Усі свята<option value=public>Державні<option value=prof>Професійні</select></label><small>Вбудовано 30 додаткових дат для кожної країни. Nager.Date оновлює державні свята.</small><small id=calSync></small><p id=holStatus role=status></p><div id=holidays16></div>
+<small>Зміни стосуються вибраного року. Оновлення раз на 30 днів. Дати свят можуть відрізнятися від вихідних.</small></details></article>
+</div>
+<div class=calendarColumn>
+<article id=personalCard><h2>Особистий календар</h2>
+<div class=grid><label>Тип<select id=kind16><option value=BD>День народження<option value=AN>Річниця<option value=DT>Пам’ятна дата<option value=RM>Нагадування</select></label>
+<label>Дата<input type=date id=date16></label></div>
+<label>Ім’я або текст<input id=title16 maxlength=150 placeholder="Олександр"></label>
+<div class=row16><label><input type=checkbox checked id=annual16> Щороку</label><button class=primary type=button id=save16>Додати</button><button type=button id=cancel16 hidden>Скасувати</button></div>
+<p id=calStatus role=status></p><div id=personal16></div><small id=quota16></small></article>
+<article id=eventsCard><h2>Показ подій</h2><div class=grid>
+<label>Україна<select name=holUA><option value=1>Увімкнено<option value=0>Вимкнено</select></label>
+<label>Росія<select name=holRU><option value=1>Увімкнено<option value=0>Вимкнено</select></label>
+<label>Професійні свята<select name=profOn><option value=1>Увімкнено<option value=0>Вимкнено</select></label>
+<label>Прапори<select name=showFlags><option value=1>Анімовані<option value=2>Статичні<option value=0>Приховати</select></label></div>
+<details class=fold><summary>Налаштування рухомого рядка</summary><div class="grid foldBody">
+<label>Нагадувати<select name=ahead><option value=0>Сьогодні<option value=1>Напередодні й сьогодні<option value=3>За 3 дні й до дати</select></label>
+<label>Показувати<select name=scrollSide><option value=1>Праворуч від годинника<option value=0>На всю ширину</select></label>
+<label>Показувати події з<input required name=eventFrom type=time value="09:00"></label>
+<label>Показувати події до<input required name=eventUntil type=time value="22:00"></label>
+<label>Швидкість рядка · пікс/с<input type=range name=scrollRate value=16 min=6 max=30 step=1 oninput="this.nextElementSibling.value=this.value"><output>16</output></label>
+<label>Повтори подій<input type=number name=passes value=1 min=1 max=5 required></label>
+<label>Колір тексту<input type=color name=scrollInk value="#ffcc55"></label></div>
+<small>Розклад використовує місцевий час годинника. Однаковий час початку й кінця дозволяє показ увесь день.</small>
+<small>Позицію й частоту подій можна налаштувати на вкладці «Екран». На двох матрицях рядок займає весь екран.</small></details>
+<small>Повідомлення з телефона показуються одразу, один раз у будь-який час.</small></article>
+</div>
+</section>
+<section hidden>
+<div class=layout>
+<article><h2>Мова</h2><label>Мова інтерфейсу<select name=uiLang><option value=ru>Русский<option value=uk>Українська<option value=en>English</select></label>
+<small>Застосовується до вебінтерфейсу, OLED і матриць.</small></article>
+<article><h2>Монтаж матриць</h2>
+<label>Кількість матриць<select name=tiles><option value=2>2 · 32 × 16<option value=3>3 · 48 × 16<option value=4>4 · 64 × 16</select></label>
+<small>Підключайте нові панелі праворуч по черзі. Перші дві показують годинник. Режим правої частини вибирається на вкладці «Екран».</small><details class=fold><summary>Підключення й орієнтація</summary><div class="grid foldBody"><label>Жертовний WS2812B<select name=skip><option value=1>Є<option value=0>Ні</select></label><label>Поміняти 1 і 2<select name=swap><option value=0>Ні<option value=1>Так</select></label><label>Перша за проводом<select name=tileA></select></label><label>Друга за проводом<select name=tileB></select></label><label id=third hidden>Третя за проводом<select name=tileC></select></label><label id=fourth hidden>Четверта за проводом<select name=tileD></select></label></div>
+<small>У тесті номери зростають зліва направо. Червоний кут угорі ліворуч, зелена точка внизу праворуч.</small></details></article>
+</div>
+<article><h2>Wi-Fi · <span id=netName></span></h2>
+<div class=grid>
+<div><h2>Основна мережа</h2><label>Назва мережі<input name=ssid maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="Назва мережі 2,4 ГГц"></label><label>Пароль мережі<input type=password name=pass autocomplete=new-password maxlength=63 placeholder="Порожнє поле зберігає попередній пароль" disabled></label>
+<button class=primary type=button id=wifiBtn disabled>Підключити Wi-Fi</button></div>
+<div><h2>Додаткова мережа</h2><label>Назва мережі<input name=backupSsid maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="Назва мережі 2,4 ГГц"></label><label>Пароль мережі<input type=password name=backupPass autocomplete=new-password maxlength=63 placeholder="Порожнє поле зберігає попередній пароль" disabled></label>
+<button class=primary type=button id=wifiBackupBtn disabled>Зберегти додаткову мережу</button></div>
+</div>
+<small>Під час запуску або після втрати зв’язку годинник пробує основну мережу, а потім додаткову. Для нової відкритої мережі залиште пароль порожнім. Щоб видалити додаткову мережу, очистьте її назву й збережіть.</small><p id=netMsg role=status></p></article>
+<article><h2>PixelClock Demo</h2><p>Прошивка, вхід і реальні мережі недоступні в демо.</p></article><article id=oledSettings><h2>OLED-дисплеї</h2>
+<div class=grid>
+<div class=layout>
+<h2>0,96″ · SSD1306 <span id=oledSmallStatus>—</span></h2>
+<div class=oledPreview><canvas id=oledSmallFrame width=128 height=64 role=img aria-label="Перегляд OLED SSD1306"></canvas><small id=oledSmallFrameStatus>Очікую зображення…</small></div>
+<small>Остання передача · <span id=oledSmallTransfer>—</span></small>
+<label>Малий екран<select name=oledSmallOn><option value=1>Увімкнено<option value=0>Вимкнено</select></label>
+<label>Пресет<select name=oledSmallView><option value=0>Датчики<option value=1>Великий годинник<option value=2>Погода<option value=3>Годинник і датчики<option value=4>Барометр<option value=5>Прогноз погоди</select></label>
+<label>Контраст<input type=range name=oledSmallLevel min=1 max=255 value=143 oninput="this.nextElementSibling.value=this.value"><output>143</output></label>
+<label>У нічному режимі<select name=oledSmallNight><option value=1>Гасити<option value=0>Залишати ввімкненим</select></label>
+</div>
+<div class=layout>
+<h2>2,42″ · SSD1309 <span id=oledLargeStatus>—</span></h2>
+<div class=oledPreview><canvas id=oledLargeFrame width=128 height=64 role=img aria-label="Перегляд OLED SSD1309"></canvas><small id=oledLargeFrameStatus>Очікую зображення…</small></div>
+<small>Остання передача · <span id=oledLargeTransfer>—</span></small>
+<label>Великий екран<select name=oledLargeOn><option value=1>Увімкнено<option value=0>Вимкнено</select></label>
+<label>Пресет<select name=oledLargeView><option value=0>Датчики<option value=1>Великий годинник<option value=2>Погода<option value=3>Годинник і датчики<option value=4>Барометр<option value=5>Прогноз погоди</select></label>
+<label>Контраст<input type=range name=oledLargeLevel min=1 max=255 value=111 oninput="this.nextElementSibling.value=this.value"><output>111</output></label>
+<label>У нічному режимі<select name=oledLargeNight><option value=1>Гасити<option value=0>Залишати ввімкненим</select></label>
+</div>
+<label>Показувати IP під час запуску, с<input required type=number name=oledIpSec min=0 max=30 value=8></label>
+</div>
+<small>0 вимикає показ IP на OLED.</small></article>
+</section>
+
+
+</form>
+<article id=accessBox hidden style="margin-top:12px">
+<h2>Вхід до вебінтерфейсу</h2>
+<small>Поточний логін · <b id=currentLogin></b>. Ці дані захищають налаштування й оновлення прошивки. Паролі Wi-Fi та PixelClock-32 залишаються чинними.</small>
+<details><summary>Забули пароль?</summary><small>На ввімкненому годиннику утримуйте BOOT 10 секунд до зеленої позначки. Відпустіть раніше, щоб скасувати. Відпустіть кнопку й відкрийте IP із матриць. Протягом 5 хвилин будь-хто в мережі може встановити новий пароль. Якщо нічого не змінити, попередні дані залишаться чинними. Wi-Fi, події й налаштування збережуться.</small></details>
+<form id=loginForm method=post action=/access class=grid>
+<label>Логін<input id=webLogin autocomplete=username maxlength=32 required autocapitalize=none spellcheck=false></label>
+<label>Поточний пароль<input id=webOld type=password autocomplete=current-password required maxlength=128></label>
+<label>Новий пароль<input id=webNext type=password autocomplete=new-password maxlength=96 placeholder="Порожнє поле зберігає попередній"></label>
+<label>Повторіть новий пароль<input id=webAgain type=password autocomplete=new-password maxlength=96></label>
+<small>Логін · до 32 латинських літер, цифр і символів . _ -<br>Пароль · 12–96 символів ASCII без пробілів. Використовуйте окремий пароль і збережіть його перед зміною.</small>
+<button type=submit class=primary id=saveAccess disabled>Змінити дані входу</button>
+</form>
+<p role=status id=accessStatus></p>
+</article>
+
+<article id=updateBox hidden style="margin-top:12px"><div class=updateHeading><h2>Оновлення через Wi-Fi</h2><button type=button class=primary id=check22 disabled>Перевірити зараз</button></div>
+<div class=line><b>GitHub · стабільні випуски</b><span>Що нового ↗</span></div>
+<p id=versions22>Отримую інформацію про версії…</p>
+<small id=at22></small>
+<p id=status22 role=status></p>
+<progress id=bar22 max=100 value=0 hidden style="width:100%;accent-color:#69e9c9"></progress>
+<details><summary style="cursor:pointer">Що змінилося у PLUS 63</summary><ul id=notes23><li>Прискорено передачу OLED через I²C. Оновлюються змінені ділянки, додано діагностику часу передачі.</li></ul></details>
+<div id=new23 hidden style="white-space:pre-line;color:#ffc768;margin:12px 0;overflow-wrap:anywhere"></div>
+<button type=button class=primary id=install22 hidden disabled>Встановити</button>
+<small>Годинник перевіряє GitHub під час підключення та раз на добу. Для встановлення натисніть кнопку. Не вимикайте живлення до перезапуску.</small>
+<details class=fold><summary>Оновлення з файлу</summary><p>Виберіть Clock-OTA.bin. Не вимикайте живлення до завершення завантаження.</p>
+<form id=manualOta class=grid action=/ota method=post enctype=multipart/form-data><input required type=file name=update accept=".bin"><button class=primary>Завантажити прошивку</button></form>
+<progress id=manualBar max=100 value=0 hidden style="width:100%;accent-color:#69e9c9"></progress>
+<p id=manualStatus role=status></p></details></article>
+<script>(() => {
+  'use strict';
+  const lang=document.documentElement.lang;
+  const words={
+    ru:{home:'ДОМ',out:'УЛИЦА',pressure:'ДАВЛЕНИЕ',humidity:'ВЛАЖНОСТЬ',expected:'Ожидается',rain:'Облачно',source:'Часы',sample:'Демо · данные вымышлены',sent:'Сообщение показано в демо',stopped:'Показ остановлен',manual:'Вручную'},
+    uk:{home:'ДІМ',out:'НАДВОРІ',pressure:'ТИСК',humidity:'ВОЛОГІСТЬ',expected:'Очікується',rain:'Хмарно',source:'Годинник',sample:'Демо · дані вигадані',sent:'Повідомлення показано в демо',stopped:'Показ зупинено',manual:'Вручну'},
+    en:{home:'HOME',out:'OUTDOORS',pressure:'PRESSURE',humidity:'HUMIDITY',expected:'Expected',rain:'Cloudy',source:'Clock',sample:'Demo · simulated data',sent:'Message shown in demo',stopped:'Display stopped',manual:'Manual'}
+  }[lang]||{};
+  const storageKey='pixelclock-demo-v1';
+  const read=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{return {}}};
+  const sampleTitle=lang==='uk'?'Демо: день народження':lang==='en'?'Demo: birthday':'Демо: день рождения';
+  let saved=read(),settings=saved.settings||{},rows=saved.rows||[['00000615','BD',sampleTitle]],rev=saved.rev||1;
+  let touch=0,night=null,message='',messageUntil=0,clockOffset=0;
+  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify({settings,rows,rev}))}catch{}};
+  const form=document.getElementById('f'),base={};
+  for(const el of form.elements){
+    if(!el.name||el.name==='pass'||el.name==='backupPass')continue;
+    base[el.name]=el.value;
+  }
+  Object.assign(base,{tiles:'4',tileA:'0',tileB:'0',tileC:'0',tileD:'0',
+    night:'0',saveKind:'1',oledLargeView:'3',
+    ssid:'Home Demo',backupSsid:'Studio Demo',lat:'50.45',lon:'30.52',timeZone:'Europe/Kyiv',
+    color:'#36ffce',colRight:'#ffcc55',colSky:'#8ddcff',colHome:'#ffab63',
+    colRH:'#ffab63',colOutRH:'#79d9ff',colPres:'#b9a1ff',colDate:'#ffe28d',
+    colForecast:'#36ffce',cycleOrder:'0123456789'});
+  const val=k=>settings[k]??base[k]??'';
+  const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
+  const text=(data,status=200)=>new Response(data,{status});
+  const now=()=>new Date(Date.now()+clockOffset);
+  function dateParts(){
+    const date=now(),zone=val('timeZone');
+    if(zone==='fixed'){
+      const d=new Date(date.getTime()+Number(val('zone')||0)*60000);
+      return {h:d.getUTCHours(),m:d.getUTCMinutes(),s:d.getUTCSeconds(),d:d.getUTCDate(),mo:d.getUTCMonth()+1,y:d.getUTCFullYear()};
+    }
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date).map(x=>[x.type,x.value]));
+    return {h:+p.hour,m:+p.minute,s:+p.second,d:+p.day,mo:+p.month,y:+p.year};
+  }
+  const pad=n=>String(n).padStart(2,'0');
+  const dateKey=p=>String(p.y)+pad(p.mo)+pad(p.d);
+  function nightOn(p){
+    if(night!==null)return night;
+    if(+val('night')!==1)return false;
+    const minutes=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m};
+    const a=minutes(val('from')),b=minutes(val('until')),t=p.h*60+p.m;
+    return a===b|| (a<b?t>=a&&t<b:t>=a||t<b);
+  }
+  function info(){
+    const p=dateParts(),time=pad(p.h)+':'+pad(p.m),d={...base,...settings};
+    delete d.pass;delete d.backupPass;
+    return {...d,uiLang:lang,firmware:'PLUS 63 · Demo',build:'Browser simulation',bootTag:1,
+      webToken:'demo',webLogin:'demo',activeSsid:val('ssid'),connected:true,
+      status:'192.0.2.87 · 22.4 °C · 46 % · 14 °C',raw:'1012.8 hPa · 22.4 °C · 46 %',
+      wx:'Open-Meteo · Demo',wxAt:pad(p.d)+'.'+pad(p.mo)+'.'+p.y+' '+time,wxBrowser:false,wxFresh:true,
+      outRH:72,needWx:false,wxGen:1,forecastSource:'Open-Meteo',localForecast:words.expected+' +11…+16 °C',
+      forecastHourly:Array.from({length:12},(_,i)=>[pad((p.h+i)%24)+':00',12+i%5,10+i%4*10,words.rain]),
+      pressureChange2h:1.2,pressureTrend:2,pressureTrendText:'↑',clockZone:zoneOffset(),
+      clockLocal:pad(p.d)+'.'+pad(p.mo)+'.'+p.y+' '+time,clockSource:words.source,
+      rtcStatus:'DS3231 · Demo',probe:'BME280 · GY-49 · OLED',raw:'22.4 °C · 46 % · 1012.8 hPa',
+      luxText:'GY-49 · 120 lx',matrixFps:nightOn(p)?20:29.8,
+      touchView:touch,touchNight:nightOn(p),oledSmallFound:true,oledLargeFound:true,
+      oledSmallTransferUs:18400,oledLargeTransferUs:23100,oledSmallTransferBytes:128,oledLargeTransferBytes:192,
+      oledSmallBusHz:400000,oledLargeBusHz:400000,ghMode:0,ghVersion:63,ghNew:false,ghOnline:false,
+      ghPercent:0,ghAt:'Demo',calYear:p.y,calRev:rev,calBusy:false,calErrors:0,showing:Date.now()<messageUntil};
+  }
+  function zoneOffset(){
+    if(val('timeZone')==='fixed')return Number(val('zone')||0);
+    const zone=val('timeZone');
+    const part=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'shortOffset'}).formatToParts(now()).find(x=>x.type==='timeZoneName')?.value||'GMT';
+    const m=part.match(/GMT([+-])(\d+)(?::(\d+))?/);
+    return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):0;
+  }
+  const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const glyphs=[31599,11415,29671,29647,23497,31183,31215,29257,31727,31695];
+  const thinRows=[[14,17,17,17,17,17,14],[4,12,4,4,4,4,14],[14,17,1,2,4,8,31],[30,1,1,14,1,1,30],[2,6,10,18,31,2,2],[31,16,16,30,1,1,30],[14,16,16,30,17,17,14],[31,1,2,4,8,8,8],[14,17,17,14,17,17,14],[14,17,17,15,1,1,14]];
+  function digit(ctx,n,x,color){
+    const font=+val('face');ctx.fillStyle=color;
+    if(font===0){
+      for(let j=0;j<10;j++)for(let i=0;i<6;i++)
+        if(glyphs[n]&(1<<(14-Math.floor(j/2)*3-Math.floor(i/2))))ctx.fillRect(x+i,3+j,1,1);
+    }else if(font===1){
+      const seg=[63,6,91,79,102,109,125,7,127,111][n];
+      for(let j=0;j<7;j++)if(seg&(1<<j))for(let i=1;i<=4;i++){
+        if(j===0||j===3||j===6)ctx.fillRect(x+i,j===0?2:j===3?12:7,1,1);
+        else ctx.fillRect(x+((j===1||j===2)?5:0),2+i+((j===2||j===4)?5:0),1,1);
+      }
+    }else for(let j=0;j<7;j++)for(let i=0;i<5;i++)
+      if(thinRows[n][j]&(16>>i))ctx.fillRect(x+i+1,j+4,1,1);
+  }
+  function clockDraw(ctx,left,p,color,seconds=false){
+    digit(ctx,Math.floor(p.h/10),left+1,color);digit(ctx,p.h%10,left+8,color);
+    digit(ctx,Math.floor(p.m/10),left+18,color);digit(ctx,p.m%10,left+25,color);
+    ctx.fillStyle=color;
+    if(p.s%2===0)for(let x=15;x<=16;x++)for(let y=5;y<=6;y++){
+      ctx.fillRect(left+x,y,1,1);ctx.fillRect(left+x,y+4,1,1);
+    }
+    if(seconds){
+      digit(ctx,Math.floor(p.s/10),left+35,color);digit(ctx,p.s%10,left+42,color);
+      if(p.s%2===0)for(let x=32;x<34;x++)for(let y=5;y<7;y++){
+        ctx.fillRect(left+x,y,1,1);ctx.fillRect(left+x,y+4,1,1);
+      }
+    }
+  }
+  function screenText(id,p){
+    const labels={
+      1:pad(p.h)+':'+pad(p.m),2:'+14 °C',3:'+22.4 °C',6:'46 %',
+      11:'72 %',7:val('mm')==='1'?'759.7 ↑':'1012.8 ↑',
+      8:pad(p.d)+'.'+pad(p.mo),4:'',5:'1234',15:'+11…+16 °C'
+    };
+    return labels[id]??'';
+  }
+  function cycleId(){
+    const ids=[['1','secTime'],['2','secSky'],['3','secHome'],['6','secRH'],
+      ['11','secOutRH'],['7','secPres'],['8','secDate'],['4','secWave'],['15','secForecast']];
+    const order=String(val('cycleOrder')||'0123456789');
+    const list=order.split('').map(k=>ids[+k]).filter(Boolean)
+      .map(([id,key])=>[+id,Math.max(0,+val(key)||0)]).filter(x=>x[1]>0);
+    const total=list.reduce((n,x)=>n+x[1],0);
+    if(!total)return 1;
+    let t=Math.floor(Date.now()/1000)%total;
+    for(const [id,sec] of list){if(t<sec)return id;t-=sec}
+    return 1;
+  }
+  function matrix(){
+    const p=dateParts(),w=Math.max(32,Math.min(64,+val('tiles')*16)),c=canvas(w,16),ctx=c.getContext('2d');
+    const color=val('color')||'#36ffce';
+    const mode=+(w===32?val('mode'):val('sideMode'));
+    const center=touch>0,seconds=touch===2&&w>=48;
+    const kind=+val('saveKind');
+    if(kind&&(!+val('saveDelay')||center)){
+      for(let x=0;x<w;x++)for(let y=0;y<16;y++){
+        const t=Date.now()/350*(+val('saveSpeed')||3)/3;
+        let ink='';
+        if(kind===1||kind===7){
+          const crest=kind===7?5+2*Math.sin(t*.7):9+2*Math.sin(x*.5+t);
+          const active=kind===7?Math.abs(x-w/2)<(y-crest)*.5&&y>crest:y>crest&&y<15;
+          if(active){
+            const v=Math.max(0,Math.min(1,(y-crest)/7)),pal=+val('firePalette');
+            ink=pal===1?'rgb(25,'+Math.floor(65+v*90)+',220)':pal===2?'rgb(30,'+Math.floor(80+v*160)+',40)':'rgb('+Math.floor(105+v*150)+','+Math.floor(40+v*140)+',12)';
+          }
+        }else if(kind===4){
+          if(((x*37+y*71+19)%113)<3&&Math.sin(t*.6+x*3+y)>-.5)ink='#859bc8';
+        }else if(kind===5||kind===2){
+          if((x*13+7)%11<3&&((y+Math.floor(t*2+x*3))%12)<2)ink='#327ca8';
+        }else if(kind===6){
+          if(Math.abs(y-(7+3*Math.sin(x*.15+t*.4)))<2)ink='#267e65';
+        }else if(Math.abs(y-(10+2*Math.sin(x*.23+t*.6)))<1)ink='#164b70';
+        if(ink){ctx.fillStyle=ink;ctx.fillRect(x,y,1,1)}
+      }
+    }
+    const chosen=mode===0?cycleId():mode;
+    const centered=center||w===32||mode===13;
+    if(Date.now()<messageUntil&&message){
+      ctx.fillStyle=val('scrollInk')||'#ffcc55';ctx.font='bold 12px monospace';
+      const width=ctx.measureText(message).width;
+      ctx.fillText(message,w-(Date.now()/70%(w+width)),13);
+    }else if(mode===14&&!center){
+      const elapsed=Math.floor(Date.now()/1000),period=Math.max(1,+val('textClockSec')||60)+12;
+      if(elapsed%period<Math.max(1,+val('textClockSec')||60)){
+        clockDraw(ctx,Math.floor((w-32)/2),p,color);
+      }else{
+        const label=screenText(chosen===1?15:chosen,p);
+        ctx.font='bold 12px monospace';ctx.textBaseline='middle';ctx.fillStyle=color;
+        ctx.fillText(label,w-(Date.now()/1000*(+val('textSpeed')||16)%(w+ctx.measureText(label).width)),8);
+      }
+    }else{
+      const cw=centered?w:32;
+      if((w>32&&!centered)||center||mode===13||chosen===1||mode===14){
+        clockDraw(ctx,Math.max(0,Math.floor((cw-(seconds?48:32))/2)),p,color,seconds);
+      }else{
+        ctx.fillStyle=color;ctx.font='bold 12px monospace';ctx.textBaseline='middle';
+        ctx.fillText(screenText(chosen,p),1,8,Math.max(1,w-2));
+      }
+      if(w>32&&!centered&&mode!==14){
+        const right=mode===0?chosen:mode;
+        const colors={2:val('colSky'),3:val('colHome'),6:val('colRH'),11:val('colOutRH'),7:val('colPres'),8:val('colDate'),15:val('colForecast')};
+        ctx.fillStyle=colors[right]||color;ctx.font='bold 10px monospace';ctx.textBaseline='middle';
+        const text=screenText(right,p);
+        if(text)ctx.fillText(text,34,8,w-35);
+      }
+    }
+    const pix=ctx.getImageData(0,0,w,16).data,bytes=new Uint8Array(1+w*16*3);
+    bytes[0]=Math.max(1,Math.min(32,nightOn(p)?+val('nightMax')||5:+val('light')||12));
+    for(let i=0;i<w*16;i++)for(let k=0;k<3;k++)bytes[1+i*3+k]=Math.floor(pix[i*4+k]*bytes[0]/32);
+    return bytes;
+  }
+  const oledGlyphs={"48":[14,17,19,21,25,17,14],"49":[4,12,20,4,4,4,31],"50":[14,17,1,2,4,8,31],"51":[30,1,1,14,1,1,30],"52":[2,6,10,18,31,2,2],"53":[31,16,16,30,1,1,30],"54":[14,16,16,30,17,17,14],"55":[31,1,2,4,8,8,8],"56":[14,17,17,14,17,17,14],"57":[14,17,17,15,1,1,14],"1040":[14,17,17,31,17,17,17],"1041":[31,16,16,30,17,17,30],"1042":[30,17,17,30,17,17,30],"1043":[31,16,16,16,16,16,16],"1044":[6,10,10,10,10,31,17],"1045":[31,16,16,30,16,16,31],"1025":[10,0,31,16,30,16,31],"1046":[21,21,21,14,21,21,21],"1047":[14,17,1,6,1,17,14],"1048":[17,17,19,21,25,17,17],"1049":[10,4,17,19,21,25,17],"1050":[17,18,20,24,20,18,17],"1051":[7,9,9,9,9,9,17],"1052":[17,27,21,21,17,17,17],"1053":[17,17,17,31,17,17,17],"1054":[14,17,17,17,17,17,14],"1055":[31,17,17,17,17,17,17],"1056":[30,17,17,30,16,16,16],"1057":[15,16,16,16,16,16,15],"1058":[31,4,4,4,4,4,4],"1059":[17,17,17,15,1,1,14],"1060":[4,14,21,21,21,14,4],"1061":[17,17,10,4,10,17,17],"1062":[18,18,18,18,18,31,1],"1063":[17,17,17,15,1,1,1],"1064":[21,21,21,21,21,21,31],"1065":[21,21,21,21,21,31,1],"1066":[24,16,8,14,9,9,14],"1067":[17,17,17,29,21,21,29],"1068":[16,16,16,30,17,17,30],"1069":[14,17,1,7,1,17,14],"1070":[18,21,21,29,21,21,18],"1071":[15,17,17,15,5,9,17],"1030":[14,4,4,4,4,4,14],"1031":[10,0,14,4,4,4,14],"1028":[14,17,16,28,16,17,14],"1168":[1,31,16,16,16,16,16],"68":[28,18,17,17,17,18,28],"70":[31,16,16,30,16,16,16],"71":[15,16,16,23,17,17,15],"74":[7,2,2,2,2,18,12],"76":[16,16,16,16,16,16,31],"78":[17,17,25,21,19,17,17],"81":[14,17,17,17,21,18,13],"82":[30,17,17,30,20,18,17],"83":[15,16,16,14,1,1,30],"85":[17,17,17,17,17,17,14],"86":[17,17,17,17,17,10,4],"87":[17,17,17,21,21,21,10],"89":[17,17,10,4,4,4,4],"90":[31,1,2,4,8,16,31],"32":[0,0,0,0,0,0,0],"33":[4,4,4,4,4,0,4],"63":[14,17,1,2,4,0,4],"46":[0,0,0,0,0,0,4],"44":[0,0,0,0,0,4,8],"58":[0,0,4,0,0,4,0],"45":[0,0,0,31,0,0,0],"39":[4,4,8,0,0,0,0],"34":[10,10,0,0,0,0,0],"43":[0,4,4,31,4,4,0],"47":[1,1,2,4,8,16,16],"40":[2,4,8,8,8,4,2],"41":[8,4,2,2,2,4,8],"37":[24,25,1,2,4,19,3],"8470":[17,25,21,19,17,16,28],"38":[12,18,20,8,21,18,13],"59":[0,0,4,0,0,4,8],"61":[0,0,31,0,31,0,0],"10084":[0,10,21,17,17,10,4],"176":[12,18,12,0,0,0,0],"65":[14,17,17,31,17,17,17],"66":[30,17,17,30,17,17,30],"67":[15,16,16,16,16,16,15],"69":[31,16,16,30,16,16,31],"72":[17,17,17,31,17,17,17],"73":[14,4,4,4,4,4,14],"75":[17,18,20,24,20,18,17],"77":[17,27,21,21,17,17,17],"79":[14,17,17,17,17,17,14],"80":[30,17,17,30,16,16,16],"84":[31,4,4,4,4,4,4],"88":[17,17,10,4,10,17,17]};
+  function oled(size){
+    const prefix='oled'+size,p=dateParts();
+    const preview=document.getElementById(prefix+'Frame');
+    if(preview)preview.style.opacity=String(Math.max(.12,Math.min(1,+val(prefix+'Level')/180)));
+    if(+val(prefix+'On')===0||(+val(prefix+'Night')===1&&nightOn(p)))return null;
+    const out=new Uint8Array(1024);
+    const pixel=(x,y)=>{if(x>=0&&x<128&&y>=0&&y<64)out[(y>>3)*128+x]|=1<<(y&7)};
+    const label=(x,y,str,scale=1)=>{
+      for(let ch of String(str).toUpperCase()){
+        if(x+5*scale>128)break;
+        const rows=oledGlyphs[ch.codePointAt(0)]||[];
+        for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(rows[j]&(16>>i))
+          for(let a=0;a<scale;a++)for(let b=0;b<scale;b++)pixel(x+i*scale+a,y+j*scale+b);
+        x+=6*scale;
+      }
+    };
+    const center=(y,s,scale=1)=>label(Math.max(0,Math.floor((128-[...s].length*6*scale)/2)),y,s,scale);
+    const time=pad(p.h)+(p.s%2?' ':':')+pad(p.m);
+    const arrow=()=>{const a=[4,14,21,4,4,4,4];for(let y=0;y<7;y++)for(let x=0;x<5;x++)if(a[y]&(16>>x))pixel(121+x,56+y)};
+    const pressure=val('mm')==='1'?'759.7 '+(lang==='en'?'MMHG':'ММ РТ.СТ.'):'1012.8 '+(lang==='en'?'HPA':'ГПА');
+    const view=+val(prefix+'View');
+    if(view===1){center(11,time,4);center(46,pad(p.d)+'.'+pad(p.mo)+'.'+p.y,2)}
+    else if(view===2){center(0,words.out);center(11,'+14°C',3);center(40,words.rain);label(0,56,words.humidity);label(96,56,'72 %')}
+    else if(view===4){center(0,words.pressure);center(13,'1012.8',3);center(41,'HPA');center(56,lang==='en'?'RISING':lang==='uk'?'ЗРОСТАЄ':'РАСТЁТ');arrow()}
+    else if(view===5){center(0,words.expected);center(12,'Open-Meteo');center(28,'+11..+16 °C',2);center(53,lang==='en'?'PRECIP. UP TO 20%':lang==='uk'?'ОПАДИ ДО 20%':'ОСАДКИ ДО 20%')}
+    else if(view===3){center(0,time,2);label(0,24,words.home+' +22.4 °C  46 %');label(0,37,words.out+' +14 °C  72 %');label(0,56,pressure);arrow()}
+    else{label(0,0,words.home);label(0,8,'+22.4 °C  46 %');label(0,20,words.out);label(0,28,'+14 °C  72 %');label(0,48,words.pressure);label(0,56,pressure);arrow()}
+    return out;
+  }
+
+  function calendar(){
+    const p=dateParts(),year=p.y;
+    const names=lang==='uk'?['Новий рік','День незалежності','День Конституції']:lang==='en'?['New Year','Independence Day','Constitution Day']:['Новый год','День независимости','День Конституции'];
+    const holidays=[[year+'0101','UA',names[0]],[year+'0628','UA',names[2]],[year+'0824','UA',names[1]],[year+'0101','RU',names[0]]];
+    return text(rev+'\n'+holidays.map(r=>r.join('|')+'\n').join('')+'\n--\n'+rows.map(r=>r.join('|')+'\n').join(''));
+  }
+  window.fetch=async (url,options={})=>{
+    const path=String(url);
+    if(path==='/info')return json(info());
+    if(path==='/frame')return new Response(matrix());
+    if(path==='/oled/frame'){
+      const a=oled('Small'),b=oled('Large'),out=new Uint8Array(2+(a?1024:0)+(b?1024:0));
+      out[0]=a?2:1;out[1]=b?2:1;let n=2;if(a){out.set(a,n);n+=1024}if(b)out.set(b,n);
+      return new Response(out);
+    }
+    if(path==='/save'){
+      const patch=Object.fromEntries(new URLSearchParams(options.body));
+      Object.assign(settings,patch);persist();
+      if(patch.uiLang&&patch.uiLang!==lang){
+        const next={ru:'demo.html',uk:'demo-uk.html',en:'demo-en.html'}[patch.uiLang];
+        if(next)setTimeout(()=>location.href=next,100);
+      }
+      return text('OK');
+    }
+    if(path==='/touch'){
+      const b=new URLSearchParams(options.body);
+      if(b.get('action')==='long')night=!nightOn(dateParts());
+      else touch=(touch+1)>(+val('tiles')>=3?2:1)?0:touch+1;
+      return text('OK');
+    }
+    if(path==='/calendar'){
+      if(!options.method||options.method==='GET')return calendar();
+      const b=new URLSearchParams(options.body);
+      if(b.has('rows')){rows=b.get('rows').split('\n').filter(Boolean).map(r=>r.split('|'));rev++;persist()}
+      return text('OK');
+    }
+    if(path==='/ticker'){
+      const b=new URLSearchParams(options.body);
+      if(b.has('stop')){message='';messageUntil=0;return text(words.stopped)}
+      message=b.get('msg')||'';messageUntil=Date.now()+15000;return text(words.sent);
+    }
+    if(path==='/network'){
+      const b=new URLSearchParams(options.body);
+      settings[b.get('profile')==='backup'?'backupSsid':'ssid']=b.get('ssid')||'';persist();return text(words.sample);
+    }
+    if(path==='/clock/time'){
+      const b=new URLSearchParams(options.body);
+      const stamp=Number(b.get('utc')||b.get('wall'));
+      if(Number.isFinite(stamp))clockOffset=stamp*1000-Date.now()-(b.has('wall')?zoneOffset()*60000:0);
+      return text(words.manual);
+    }
+    if(path.startsWith('https://api.open-meteo.com/'))return json({current:{temperature_2m:14,weather_code:3,relative_humidity_2m:72}});
+    if(path==='/weather')return text('OK');
+    return text('Unavailable in demo',403);
+  };
+  // Block legacy network APIs even if an old interface handler is invoked.
+  window.XMLHttpRequest=class{constructor(){throw Error('Unavailable in demo')}};
+  window.addEventListener('storage',e=>{
+    if(e.key===storageKey){saved=read();settings=saved.settings||{};rows=saved.rows||[];rev=saved.rev||1}
+  });
+})();
+
+const demoLang=document.getElementById("demoLang");demoLang.value='demo-uk.html';demoLang.onchange=()=>location.href=demoLang.value;document.getElementById("demoReset").onclick=()=>{try{localStorage.removeItem("pixelclock-demo-v1")}catch{}location.reload()};
+</script><script>
+let manualUploading=false;
+const manualForm=document.getElementById('manualOta');
+manualForm.addEventListener('submit',e=>{
+ e.preventDefault();if(manualUploading||pending22||seen22?.ghMode)return;
+ const data=new FormData(manualForm),bar=document.getElementById('manualBar'),msg=document.getElementById('manualStatus');
+ const xhr=new XMLHttpRequest();manualUploading=true;bar.hidden=false;bar.value=0;
+ for(const el of manualForm.elements)el.disabled=true;
+ msg.textContent="Завантаження прошивки…";
+ xhr.upload.onprogress=ev=>{
+  if(ev.lengthComputable){bar.value=Math.round(ev.loaded*100/ev.total);
+   msg.textContent=bar.value>=100?"Перевірка образу…":"Завантаження · "+bar.value+' %';}
+ };
+ const finish=(ok)=>{
+  manualUploading=false;
+  for(const el of manualForm.elements)el.disabled=false;
+  msg.textContent=ok?"Прошивку прийнято. Годинник перезапускається…":"Оновлення не підтверджено. Перевірте версію годинника перед повтором.";
+  if(ok){bar.value=100;setTimeout(()=>window.location.reload(),10000);}
+ };
+ xhr.onload=()=>finish(xhr.status>=200&&xhr.status<300);
+ xhr.onerror=()=>finish(false);xhr.onabort=()=>finish(false);
+ xhr.open('POST','/ota');xhr.send(data);
+});
+let touchData=null,touchPending=false,touchTimer=0,touchDown=false,touchLong=false,touchKey='';
+const webTouch=document.getElementById('webTouch'),touchStatus=document.getElementById('touchStatus');
+function showTouch(d){
+ touchData=d;
+ const names=["Звичайний цикл","Годинник по центру","Годинник із секундами"];
+ touchStatus.textContent=(names[d.touchView]||names[0])+" · Нічний режим "+(d.touchNight?"увімк.":"вимк.")+" · Утримуйте 1,5 с для нічного режиму";
+ webTouch.disabled=touchPending||d.ghMode>=2;
+}
+async function sendTouch(action){
+ if(touchPending||!touchData?.webToken)return;
+ touchPending=true;webTouch.disabled=true;
+ try{
+  const r=await request('/touch',{method:'POST',body:new URLSearchParams({token:touchData.webToken,action})},10000);
+  if(!r.ok)throw Error();
+  await refresh();
+ }catch{touchStatus.textContent="Команду не підтверджено. Перевірте зв’язок із годинником."}
+ finally{touchPending=false;webTouch.disabled=!!(touchData?.ghMode>=2);}
+}
+function touchStart(){
+ if(touchDown||touchPending)return;
+ touchDown=true;touchLong=false;
+ touchTimer=setTimeout(()=>{touchLong=true;sendTouch('long')},1500);
+}
+function touchEnd(cancel=false){
+ if(!touchDown)return;
+ clearTimeout(touchTimer);touchDown=false;
+ if(!cancel&&!touchLong)sendTouch('short');
+}
+webTouch.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ webTouch.setPointerCapture(e.pointerId);touchStart();
+});
+webTouch.addEventListener('pointerup',e=>{if(e.isPrimary)touchEnd()});
+webTouch.addEventListener('pointercancel',()=>touchEnd(true));
+webTouch.addEventListener('lostpointercapture',()=>touchEnd(true));
+webTouch.addEventListener('keydown',e=>{
+ if(e.key!==' '&&e.key!=='Enter')return;
+ e.preventDefault();if(!e.repeat){touchKey=e.key;touchStart();}
+});
+webTouch.addEventListener('keyup',e=>{
+ if(e.key===touchKey&&touchKey){e.preventDefault();touchKey='';touchEnd();}
+});
+webTouch.addEventListener('blur',()=>{touchKey='';touchEnd(true)});
+webTouch.addEventListener('click',e=>{if(e.detail===0&&!touchDown&&!touchKey)sendTouch('short')});
+webTouch.addEventListener('contextmenu',e=>e.preventDefault());
+const fields=document.querySelector('#f').elements;
+for(let s of [fields.tileA,fields.tileB,fields.tileC,fields.tileD])for(let i=0;i<16;i++)s.add(new Option((i&8?"Прямо":"Змійка")+(i&4?" за стовпцями":" за рядками")+' · '+['↖','↗','↙','↘'][i%4],i));
+const liveCanvas=document.querySelector('#faceSample'),liveCtx=liveCanvas.getContext('2d');
+liveCtx.setTransform(4,0,0,4,0,0);
+const zoom=document.querySelector('#clockZoom');
+function setZoom(on){
+ zoom.classList.toggle('expanded',on);
+ document.documentElement.classList.toggle('viewing',on);
+ zoom.setAttribute('aria-expanded',String(on));
+ zoom.title=on?"Згорнути циферблат":"Розгорнути циферблат";
+ zoom.setAttribute('aria-label',zoom.title);
+}
+function fullElement(){return document.fullscreenElement||document.webkitFullscreenElement}
+function collapseClock(){
+ setZoom(false);
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ if(fullElement()===zoom&&exit){
+  try{Promise.resolve(exit.call(document)).catch(()=>setZoom(fullElement()===zoom))}catch(e){setZoom(fullElement()===zoom)}
+ }
+}
+zoom.onclick=()=>{
+ if(zoom.classList.contains('expanded')||fullElement()===zoom){collapseClock();return}
+ setZoom(true);
+ const enter=zoom.requestFullscreen||zoom.webkitRequestFullscreen;
+ if(enter){
+  try{Promise.resolve(enter.call(zoom)).catch(()=>{})}catch(e){}
+ }
+};
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>setZoom(fullElement()===zoom));
+document.addEventListener('keydown',e=>{
+ if(!zoom.classList.contains('expanded'))return;
+ if(e.key==='Escape'){e.preventDefault();collapseClock()}
+ if(e.key==='Tab'){e.preventDefault();zoom.focus()}
+});
+const frameStatus=document.querySelector('#frameStatus');
+const matrixFps=document.querySelector('#matrixFps');
+const fpsFormat=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:1,maximumFractionDigits:1});
+const pressureDeltaFormat=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
+function paintFrame(bytes){
+ const width=(bytes.length-1)/48;
+ if(![32,48,64].includes(width)||bytes[0]<1)throw Error('frame');
+ const h=160,w=width*10;
+ if(liveCanvas.width!==w||liveCanvas.height!==h){liveCanvas.width=w;liveCanvas.height=h}
+ liveCanvas.style.setProperty('--limit',(100*width/16)+'vh');
+ liveCanvas.style.setProperty('--limitD',(100*width/16)+'dvh');
+ document.querySelector('.clockSlot').style.aspectRatio=String(width/16);
+ if(!paintFrame.cache||paintFrame.cache.width!==width){
+  const image=liveCtx.createImageData(w,h),mask=[];
+  for(let y=0;y<10;y++)for(let x=0;x<10;x++)
+   if((x-4.5)**2+(y-4.5)**2<=13.7)mask.push([x,y]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4;image.data[i]=10;image.data[i+1]=16;image.data[i+2]=26;image.data[i+3]=255;
+  }
+  for(let y=0;y<16;y++)for(let x=0;x<width;x++)for(const [a,b] of mask){
+   const i=((y*10+b)*w+x*10+a)*4;image.data[i]=20;image.data[i+1]=34;image.data[i+2]=51;
+  }
+  paintFrame.cache={width,base:new Uint8ClampedArray(image.data),image,mask};
+ }
+ const {base,image,mask}=paintFrame.cache,d=image.data;
+ d.set(base);
+ const gain=255/bytes[0]*(.55+.45*Math.sqrt(bytes[0]/32));
+ for(let y=0;y<16;y++)for(let x=0;x<width;x++){
+  const n=1+3*(y*width+x),r=bytes[n],g=bytes[n+1],b=bytes[n+2];
+  if(!(r||g||b))continue;
+  const R=Math.min(255,Math.round(r*gain)),G=Math.min(255,Math.round(g*gain)),B=Math.min(255,Math.round(b*gain));
+  for(const [a,c] of mask){
+   const i=((y*10+c)*w+x*10+a)*4;d[i]=R;d[i+1]=G;d[i+2]=B;
+  }
+ }
+ liveCtx.putImageData(image,0,0);
+ frameStatus.textContent='● '+width+' × 16';
+ frameStatus.style.color='#73e8d0';
+}
+
+const hp=document.querySelector('#hp'),hg=document.querySelector('#mmHg'),notice=document.querySelector('#notice');
+let saving=false,bootTag=null,loaded=false;
+function syncPressure(inMM){
+ const n=(inMM?hg:hp).valueAsNumber;
+ if(!Number.isFinite(n))return;
+ const bias=inMM?n/0.75006168:n;
+ fields.pBias.value=bias.toFixed(5);
+ if(inMM)hp.value=bias.toFixed(2);
+ else hg.value=Math.max(-150,Math.min(150,bias*0.75006168)).toFixed(2);
+}
+hp.oninput=()=>syncPressure(false);hg.oninput=()=>syncPressure(true);
+
+async function request(url,options={},timeout=3000){
+ const ac=new AbortController(),id=setTimeout(()=>ac.abort(),timeout);
+ try{
+  const r=await fetch(url,{...options,cache:'no-store',signal:ac.signal});
+  const body=await r.text();
+  return {ok:r.ok,body,status:r.status};
+ }finally{clearTimeout(id)}
+}
+let clockInfo47=null,clockBusy47=false;
+const clockEntry47=document.getElementById('clockEntry47');
+const clockSet47=document.getElementById('clockSet47');
+const clockBrowser47=document.getElementById('clockBrowser47');
+const clockStatus47=document.getElementById('clockStatus47');
+function showClock47(data){
+ clockInfo47=data;
+ const value=data.clockLocal?data.clockLocal+(data.clockSource?' · '+data.clockSource:''):"Час ще не встановлено";
+ const offset=data.clockZone;
+ const hours=String(Math.floor(Math.abs(offset)/60)).padStart(2,'0');
+ const minutes=String(Math.abs(offset)%60).padStart(2,'0');
+ const offsetLabel='UTC'+(offset<0?'−':'+')+hours+':'+minutes;
+ document.getElementById('clockOffsetNow').textContent="Поточний зсув · "+offsetLabel;
+ document.getElementById('clockReading47').textContent=value+' · '+offsetLabel;
+ clockSet47.disabled=clockBrowser47.disabled=clockBusy47||!data.webToken;
+}
+async function setClock47(fromBrowser){
+ if(clockBusy47||!clockInfo47?.webToken)return;
+ if(!fromBrowser&&(saving||staged.has('timeZone')||staged.has('zone'))){
+  clockStatus47.textContent="Дочекайтеся збереження часового поясу.";
+  return;
+ }
+ if(!fromBrowser&&(!clockEntry47.value||!clockEntry47.reportValidity())){
+  clockStatus47.textContent="Укажіть дату й час.";
+  return;
+ }
+ const stamp=fromBrowser?Math.floor(Date.now()/1000):Math.floor(Date.parse(clockEntry47.value+'Z')/1000);
+ if(!Number.isSafeInteger(stamp)){
+  clockStatus47.textContent="Перевірте дату й час.";
+  return;
+ }
+ clockBusy47=true;
+ showClock47(clockInfo47);
+ try{
+  const response=await request('/clock/time',{method:'POST',
+    body:new URLSearchParams({token:clockInfo47.webToken,[fromBrowser?'utc':'wall']:String(stamp)})},6000);
+  clockStatus47.textContent=response.ok||response.status===400||response.status===403?
+   response.body:"Годинник не прийняв команду. Спробуйте ще раз.";
+  if(response.ok)refresh();
+ }catch{
+  clockStatus47.textContent="Годинник не відповів. Перевірте з’єднання.";
+ }finally{
+  clockBusy47=false;
+  showClock47(clockInfo47);
+ }
+}
+clockSet47.onclick=()=>setClock47(false);
+clockBrowser47.onclick=()=>setClock47(true);
+const form=document.querySelector('#f'),wifi=document.querySelector('#wifiBtn'),wifiBackup=document.querySelector('#wifiBackupBtn'),netMsg=document.querySelector('#netMsg');
+let staged=new Map(),timer=0,revision=0;
+const grid15=document.querySelector('.timers'),seq15=fields.cycleOrder;
+let drag15=null;
+const slots15=[...grid15.children].map((child,i)=>{
+ const slot=document.createElement('div'),bar=document.createElement('div');
+ slot.className='slot';bar.className='actions15';
+ const key=String(Math.max(0,i-1));
+ slot.dataset.key=key;
+ const title=child.textContent.trim();
+ bar.innerHTML='<button type=button class=grip></button><button type=button>←</button><button type=button>→</button>';
+ slot.append(bar,child);grid15.append(slot);
+ const [grip,prev,next]=bar.children;
+ [grip,prev,next].forEach((b,j)=>b.setAttribute('aria-label',["Перетягнути","Раніше","Пізніше"][j]+' · '+title));
+ prev.onclick=()=>step15(key,-1);next.onclick=()=>step15(key,1);
+ grip.onpointerdown=e=>{
+  if(!loaded||drag15||e.button!==0)return;
+  grip.setPointerCapture(e.pointerId);drag15=slot;slot.classList.add('lift');
+ };
+ const hit=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot');
+ grip.onpointermove=e=>{
+  if(drag15!==slot)return;
+  const dest=hit(e);
+  for(const s of grid15.children)s.classList.toggle('aim',s===dest&&s!==slot);
+ };
+ const finish=()=>{
+  if(drag15!==slot)return;
+  for(const s of grid15.children)s.classList.remove('aim','lift');
+  drag15=null;
+ };
+ grip.onpointercancel=grip.onlostpointercapture=finish;
+ grip.onpointerup=e=>{
+  if(drag15!==slot)return;
+  const dest=hit(e);finish();if(dest)move15(key,dest.dataset.key);
+ };
+ return {slot,child,key,grip,prev,next};
+});
+function currentScreenMode(){
+ return Number((Number(fields.tiles.value)===2?fields.mode:fields.sideMode).value);
+}
+function showFixedOffset(){
+ const hidden=fields.timeZone.value!=='fixed';
+ document.querySelector('#clockFixedOffset').hidden=hidden;
+ fields.zone.disabled=hidden;
+}
+function visible15(){
+ return [...seq15.value].filter(k=>k!=='0'||(+fields.tiles.value!==4&&currentScreenMode()!==14));
+}
+function paintOrder(){
+ const list=visible15();
+ for(const {slot,child,key,grip,prev,next} of slots15){
+  slot.hidden=child.hidden;const j=list.indexOf(key);
+  slot.style.order=String(seq15.value.indexOf(key));grip.textContent='⠿ '+(j+1);
+  prev.disabled=j<=0;next.disabled=j>=list.length-1;
+ }
+}
+function save15(value){
+ if(!loaded||value===seq15.value)return;
+ seq15.value=value;paintOrder();stage({target:seq15,type:'change'});
+}
+function step15(key,d){const a=visible15();move15(key,a[a.indexOf(key)+d])}
+function move15(key,target){
+ if(!target||key===target)return;
+ const a=visible15(),idx=a.indexOf(target);
+ if(idx<0||!a.includes(key))return;
+ a.splice(a.indexOf(key),1);a.splice(idx,0,key);
+ if(!a.includes('0'))a.splice(seq15.value.indexOf('0'),0,'0');
+ save15(a.join(''));
+}
+document.querySelector('#defaultOrder').onclick=()=>save15('0123456789');
+
+function showSaverFields(){
+ document.querySelector('#firePaletteField').hidden=fields.saveKind.value!=='1';
+}
+function showGeometry(){
+ showSaverFields();
+ const n=Number(fields.tiles.value)||2;
+ document.querySelector('#sizeLabel').textContent=n*16+' × 16';
+ document.querySelector('#third').hidden=n<3;
+ document.querySelector('#fourth').hidden=n<4;
+ document.querySelector('#mainChoice').hidden=n>2;
+ document.querySelector('#sideChoice').hidden=n===2;
+ const screenMode=currentScreenMode();
+ const textCycle=screenMode===14;
+ const forecastScroll=n===4&&(screenMode===0||screenMode===15);
+ document.querySelector('#timeLabel').hidden=n>2||textCycle;
+ document.querySelector('#secondsLabel').hidden=n!==3||textCycle;
+ document.querySelector('#textCycleHelp').hidden=!textCycle;
+ document.querySelector('#textCycleSettings').hidden=!textCycle&&!forecastScroll;
+ document.querySelector('#textClockSetting').hidden=!textCycle;
+ document.querySelector('#textPauseSetting').hidden=!textCycle;
+ document.querySelector('#forecastScrollHelp').hidden=!forecastScroll;
+ paintOrder();
+ document.querySelector('#cycleTitle').textContent=textCycle?"Порядок рухомого рядка":n>2?"Праворуч по колу":"Показ по колу";
+}
+function stage(e){
+ const el=e.target;
+ if(!loaded)return;
+ if(el.name==='pass'||el.name==='ssid'||el.name==='backupPass'||el.name==='backupSsid'){
+  networkEdits.add(el.name.startsWith('backup')?'backupSsid':'ssid');
+  return;
+ }
+ if(!el.validity.valid)return;
+ let k=(el===hp||el===hg)?'pBias':el.name;
+ if(!k)return;
+ if(k==='tiles'||k==='mode'||k==='sideMode')showGeometry();
+ if(k==='timeZone')showFixedOffset();
+ if(k==='saveKind')showSaverFields();
+ staged.set(k,fields.namedItem(k).value);
+ revision++;
+ clearTimeout(timer);
+ const delay=el.type==='range'||el.type==='color'?90:el.type==='number'?450:0;
+ timer=setTimeout(pushChanges,e.type==='change'?0:delay);
+}
+function checkValues(){
+ if(+fields.tiles.value!==4&&currentScreenMode()===0&&![...document.querySelectorAll('input[name^=sec]')].some(el=>!el.closest(".slot").hidden&&+el.value>0))return "Увімкніть хоча б один екран у циклі.";
+ if(+fields.autoLux.value&&+fields.dimFloor.value>+fields.light.value)return "Мінімальна яскравість перевищує максимальну.";
+ if(Boolean(fields.lat.value)!==Boolean(fields.lon.value))return "Укажіть обидві координати або очистіть обидва поля.";
+ return '';
+}
+async function pushChanges(){
+ if(saving||!loaded||!staged.size)return;
+ const error=checkValues();
+ if(error){notice.textContent=error;return}
+ const patch=staged,body=new URLSearchParams(patch);
+ staged=new Map();
+ saving=true;
+ let retry=true;
+ try{
+  const r=await request('/save',{method:'POST',body},5000);
+  retry=r.status===409||r.status>=500;
+  if(!r.ok)throw Error(r.status===400?r.body:"Не вдалося записати налаштування");
+  notice.textContent='';
+ }catch(err){
+  for(const [k,v] of patch)if(!staged.has(k))staged.set(k,v);
+  notice.textContent=retry?"Не вдалося застосувати налаштування. Повторюю…":err.message;
+  if(retry){clearTimeout(timer);timer=setTimeout(pushChanges,2000)}
+  return;
+ }finally{saving=false}
+ if(staged.size)await pushChanges();
+ else refresh(false);
+}
+form.addEventListener('input',stage);
+form.addEventListener('change',stage);
+form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);pushChanges()};
+async function saveNetwork(backup){
+ if(!loaded||saving||staged.size){netMsg.textContent="Спочатку завершіть зміну решти налаштувань.";return}
+ const ssid=backup?'backupSsid':'ssid',pass=backup?'backupPass':'pass';
+ wifi.disabled=wifiBackup.disabled=true;
+ try{
+  const body=new URLSearchParams({profile:backup?'backup':'primary',ssid:fields[ssid].value,pass:fields[pass].value});
+  const r=await request('/network',{method:'POST',body},5000);
+  netMsg.textContent=r.body;
+  if(r.ok){
+   fields[pass].value='';
+   if(r.status===202)pendingPrimary=body.get('ssid');
+   else networkEdits.delete(ssid);
+  }
+ }catch(err){netMsg.textContent="Перевірте з’єднання й адресу годинника."}
+ finally{wifi.disabled=wifiBackup.disabled=false}
+}
+wifi.onclick=()=>saveNetwork(false);
+wifiBackup.onclick=()=>saveNetwork(true);
+
+let polling=false,held=null,queuedRefresh=false;
+const networkEdits=new Set();
+let pendingPrimary=null;
+const badge=document.querySelector('#link');
+const tabs=[...document.querySelectorAll('nav button')];
+const panels=[...form.querySelectorAll('section')];
+function selectTab(i,restore=false){
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ panels.forEach((p,j)=>p.hidden=i!==j);
+ document.querySelector('#updateBox').hidden=document.querySelector('#accessBox').hidden=i!==3;
+ if(restore)return;
+ try{sessionStorage.setItem('pixelclock.tab',String(i))}catch{}
+ if(i===2)loadCal16();
+ window.scrollTo(0,0);
+ scheduleFrame();
+}
+tabs.forEach((btn,i)=>btn.onclick=()=>selectTab(i));
+try{
+ const tab=Number(sessionStorage.getItem('pixelclock.tab'));
+ if(Number.isInteger(tab)&&tab>=0&&tab<tabs.length)selectTab(tab,true);
+}catch{}
+form.addEventListener('pointerdown',e=>{held=e.target});
+for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>held=null);
+function protectedField(el){
+ if(!loaded)return false;
+ if(held===el)return true;
+ return document.activeElement===el&&['number','time','text','password'].includes(el.type);
+}
+let latestWx,nextBackup=0;
+document.querySelector("#getSky").onclick=async function(){
+ const d=latestWx,msg=document.querySelector("#wxNote");
+ if(!d||!String(d.lat??"").trim()||!String(d.lon??"").trim()){msg.textContent="Спочатку укажіть координати";return}
+ nextBackup=Date.now()+300000;this.disabled=true;msg.textContent="Запит…";try{
+ const url="https://api.open-meteo.com/v1/forecast?"+new URLSearchParams({latitude:d.lat,longitude:d.lon,current:"temperature_2m,weather_code,relative_humidity_2m"});
+ const a=await request(url,{credentials:"omit"},15000);if(!a.ok)throw Error();const v=JSON.parse(a.body).current;
+ const b=await request("/weather",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({g:d.wxGen,t:v.temperature_2m,c:v.weather_code,h:v.relative_humidity_2m})});if(!b.ok)throw Error();msg.textContent="Передано на годинник · "+v.temperature_2m+" °C";
+ }catch{msg.textContent="Не вдалося оновити. Перевірте координати й доступ до Open-Meteo."}finally{this.disabled=false}
+};
+const el16=id=>document.getElementById(id);
+let saved16=[],hol16=[],rev16=-1,busy16=false,editing16=-1,last16={},stale16=false;
+const types16={BD:"День народження",AN:"Річниця",DT:"Пам’ятна дата",RM:"Нагадування"};
+function mirror16(){
+ const c=el16('calMirror');c.width=liveCanvas.width;c.height=liveCanvas.height;c.getContext('2d').drawImage(liveCanvas,0,0);
+}
+function syncCal16(d){
+ last16=d;
+ el16('runState').textContent=d.showing?"Триває показ":"Готово";
+ el16('calSync').textContent=!d.calYear?"Очікую час":d.calBusy?"Завантаження календаря…":d.calErrors?"Помилка оновлення. Збережені дати доступні.":"Календар на "+d.calYear+" і "+(+d.calYear+1)+" роки";
+ if(!panels[2].hidden&&d.calRev!==rev16&&!busy16){
+  if(editing16>=0){stale16=true;el16('calStatus').textContent="Календар змінено. Скасуйте редагування й відкрийте запис знову."}
+  else loadCal16();
+ }
+}
+async function post16(url,data){
+ const r=await request(url,{method:'POST',body:new URLSearchParams(data)},6000);
+ if(!r.ok)throw Error(r.status===409?"Календар змінився. Відкрийте запис знову.":r.status===507?"У пам’яті годинника мало місця.":"Перевірте дату й текст. Вилучіть символ | і скоротіть довгі повідомлення.");
+}
+async function message16(data){
+ try{await post16('/ticker',data);el16('msgStatus').textContent=data.stop?"Зупинено":"Надіслано на матриці"}
+ catch(e){el16('msgStatus').textContent=e.message}
+}
+el16('send16').onclick=()=>message16({msg:el16('msg16').value.trim()});
+el16('msg16').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el16('send16').click()}};
+el16('stop16').onclick=()=>message16({stop:1});
+el16('demo16').onclick=()=>message16(el16('country16').value==='RU'?{msg:"Зі святом!",flag:2}:{msg:"Зі святом, Україно!",flag:1});
+el16('refresh16').onclick=async()=>{
+ try{await post16('/calendar',{refresh:1});el16('holStatus').textContent="Запит надіслано"}
+ catch(e){el16('holStatus').textContent=e.message}
+};
+function parse16(s){return s.split('\n').filter(Boolean).map(l=>l.split('|'))}
+async function loadCal16(){
+ if(busy16||editing16>=0)return;
+ busy16=true;
+ try{
+  const r=await request('/calendar',{},6000);if(!r.ok)throw Error();
+  const sep=r.body.indexOf('\n--\n'),a=r.body.slice(0,sep+1),b=r.body.slice(sep+4),k=a.indexOf('\n');
+  if(sep<0||k<0)throw Error();
+  rev16=Number(a.slice(0,k));hol16=parse16(a.slice(k+1)).sort((a,b)=>a[0].localeCompare(b[0]));saved16=parse16(b);stale16=false;
+  const y=el16('year16'),old=y.value;y.replaceChildren();
+  for(const year of [...new Set(hol16.map(v=>v[0].slice(0,4)))].sort()){
+   const o=document.createElement('option');o.value=o.textContent=year;y.append(o);if(year===old)o.selected=true;
+  }
+  render16();
+ }catch{el16('calStatus').textContent="Не вдалося прочитати календар"}
+ finally{busy16=false}
+}
+function pack16(rows){return rows.map(row=>row.join('|')+'\n').join('')}
+async function commit16(rows,holiday=false){
+ const s=el16(holiday?'holStatus':'calStatus');
+ if(busy16||rev16<0||stale16||(holiday&&editing16>=0)){s.textContent="Завершіть редагування або дочекайтеся завантаження";return}
+ const body=pack16(rows);
+ if(rows.length>40||new TextEncoder().encode(body).length>2400){s.textContent="Недостатньо місця в календарі";return}
+ busy16=true;
+ try{
+  await post16('/calendar',{rev:rev16,rows:body});
+  s.textContent="Збережено";if(!holiday)clearEdit16();busy16=false;await loadCal16();
+ }catch(e){s.textContent=e.message}
+ finally{busy16=false}
+}
+function clearEdit16(){
+ editing16=-1;el16('save16').textContent="Додати";el16('cancel16').hidden=true;el16('title16').value='';
+}
+el16('cancel16').onclick=()=>{clearEdit16();loadCal16()};
+el16('save16').onclick=()=>{
+ let date=el16('date16').value.replaceAll('-',''),t=el16('title16').value.trim();
+ if(date.length!==8||!t||t.includes('|')){el16('calStatus').textContent="Укажіть дату й текст без символу |";return}
+ if(el16('annual16').checked)date='0000'+date.slice(4);
+ const rows=saved16.slice();rows[editing16<0?rows.length:editing16]=[date,el16('kind16').value,t];commit16(rows);
+};
+function render16(){
+ const list=el16('personal16'),hol=el16('holidays16');list.replaceChildren();hol.replaceChildren();
+ function item(parent,date,title){
+  const row=document.createElement('div');row.className='item16';
+  const b=document.createElement('small');b.textContent=date.slice(6)+'.'+date.slice(4,6)+(date.startsWith('0000')?" · щороку":'.'+date.slice(0,4));
+  const text=document.createElement('div');text.textContent=title;row.append(b,text);parent.append(row);
+  return (name,fn)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.onclick=fn;row.append(btn)}
+ }
+ saved16.forEach(([date,k,t],i)=>{
+  if(!types16[k])return;
+  const add=item(list,date,types16[k]+' · '+t);
+  add("Редагувати",()=>{
+   editing16=i;el16('title16').value=t;el16('kind16').value=k;
+   const annual=date.startsWith('0000');el16('annual16').checked=annual;
+   el16('date16').value=(annual?(date.slice(4)==='0229'?'2000':String(last16.calYear||new Date().getFullYear())):date.slice(0,4))+'-'+date.slice(4,6)+'-'+date.slice(6);
+   el16('save16').textContent="Зберегти";el16('cancel16').hidden=false;el16('title16').focus()
+  });
+  add("Видалити",()=>{if(confirm("Видалити подію «"+t+'»?'))commit16(saved16.filter((_,j)=>i!==j))});
+ });
+ if(!list.children.length)list.textContent="Особистих подій поки немає";
+ el16('quota16').textContent="Записи й зміни · "+saved16.length+'/40 · '+new TextEncoder().encode(pack16(saved16)).length+"/2400 байтів";
+ for(const [date,k,t] of hol16){
+  const prof=/^[ur]/.test(k),country=prof?(k[0]==='u'?'UA':'RU'):k,filter=el16('filter17').value;
+  if(country!==el16('country16').value||!date.startsWith(el16('year16').value)||filter===(prof?'public':'prof'))continue;
+  const at=saved16.findIndex(v=>v[0]===date&&v[1]===k),value=at<0?t:saved16[at][2];
+  const add=item(hol,date,(prof?"Проф. · ":'')+(value==='~'?"Приховано · "+t:value));
+  const change=v=>{
+   const rows=saved16.filter((_,j)=>j!==at);
+   if(v)rows.push([date,k,v]);commit16(rows,true)
+  };
+  add("Редагувати",()=>{const v=prompt("Назва свята",value==='~'?t:value)?.trim();if(v&&!v.includes('|')&&v!=='~')change(v)});
+  if(value!=='~'){
+   add("Приховати",()=>change('~'));
+   add("Показати",()=>message16({msg:value,flag:country==='UA'?1:2}));
+  }
+  if(at>=0)add("Повернути початкове",()=>change(''));
+ }
+ if(!hol.children.length)hol.textContent="Немає завантажених дат";
+}
+el16('filter17').onchange=el16('country16').onchange=el16('year16').onchange=render16;
+
+
+let authToken19='',changing19=false,reauth19=false;
+const credential19=id=>document.getElementById(id);
+function showAccess19(d){
+ if(!d.webLogin||changing19||reauth19)return;
+ const el=credential19('webLogin');
+ if(!authToken19||authToken19!==d.webToken)el.value=d.webLogin;
+ credential19('currentLogin').textContent=d.webLogin;
+ authToken19=d.webToken;credential19('saveAccess').disabled=!authToken19;
+}
+credential19('loginForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(changing19||!authToken19||reauth19)return;
+ const login=credential19('webLogin').value,current=credential19('webOld').value,next=credential19('webNext').value;
+ const status=credential19('accessStatus'),btn=credential19('saveAccess');
+ if(!/^[A-Za-z0-9_.-]{1,32}$/.test(login)){status.textContent="Перевірте символи логіна.";return}
+ if(!current){status.textContent="Введіть поточний пароль.";return}
+ if(next&&!/^[!-~]{12,96}$/.test(next)){status.textContent="Новий пароль має містити 12–96 символів ASCII без пробілів.";return}
+ if(next!==credential19('webAgain').value){status.textContent="Нові паролі не збігаються.";return}
+ if(saving||staged.size){status.textContent="Дочекайтеся збереження інших налаштувань.";return}
+ changing19=true;btn.disabled=true;status.textContent="Зберігаю…";
+ try{
+  const r=await request('/access',{method:'POST',body:new URLSearchParams({token:authToken19,login,current,next})},15000);
+  if(!r.ok){
+   status.textContent=({current:"Неправильний поточний пароль.",expired:"Оновіть сторінку й увійдіть знову.",same:"Дані не змінилися.",invalid:"Перевірте логін і пароль.",storage:"Помилка запису. Попередні дані залишаються чинними."})[r.body]||"Не вдалося змінити дані входу.";
+   return
+  }
+  reauth19=true;credential19('currentLogin').textContent=login;
+  status.textContent="Збережено. Увійдіть знову на всіх пристроях із логіном "+login+'.';
+  setTimeout(()=>window.location.reload(),1600);
+ }catch{status.textContent="Немає відповіді. Оновіть сторінку й перевірте вхід."}
+ finally{
+  for(const k of ['webOld','webNext','webAgain'])credential19(k).value='';
+  changing19=false;btn.disabled=reauth19;
+ }
+};
+
+let lastForecastRows='';
+function showForecast(d){
+ const source=document.querySelector('#forecastSource'),status=document.querySelector('#localForecast');
+ const sourceText=d.forecastSource||'—',statusText=d.localForecast||'—';
+ if(source.textContent!==sourceText)source.textContent=sourceText;
+ if(status.textContent!==statusText)status.textContent=statusText;
+ const delta=document.querySelector('#forecastDelta');
+ delta.textContent=Number.isFinite(d.pressureChange2h)?
+  "Тренд за 2 год · "+pressureDeltaFormat.format(d.pressureChange2h)+" гПа":'';
+ const hours=Array.isArray(d.forecastHourly)?d.forecastHourly:[];
+ const key=JSON.stringify(hours);
+ if(key===lastForecastRows)return;
+ lastForecastRows=key;
+ document.querySelector('#hourlyForecast').hidden=!hours.length;
+ const body=document.querySelector('#forecastHours');
+ body.replaceChildren();
+ for(const [time,temp,pop,weather] of hours){
+  const row=body.insertRow();
+  for(const value of [time,temp,weather,pop>=0?pop:'—'])row.insertCell().textContent=value;
+ }
+}
+
+function applyRemote(d){
+ showForecast(d);
+ showAccess19(d);
+ syncCal16(d);
+ document.querySelector('#oledSmallStatus').textContent=d.oledSmallFound?"· Виявлено":"· Не виявлено";
+ document.querySelector('#oledLargeStatus').textContent=d.oledLargeFound?"· Виявлено":"· Не виявлено";
+ for(const size of ['Small','Large']){
+  const us=d['oled'+size+'TransferUs'],bytes=d['oled'+size+'TransferBytes'];
+  const hz=d['oled'+size+'BusHz'];
+  document.querySelector('#oled'+size+'Transfer').textContent=us?(us/1000).toFixed(1)+' ms · '+bytes+' B · '+(hz/1000)+' kHz':'—';
+ }
+ latestWx=d;document.querySelector("#wx").textContent=(d.wx||"");
+ document.querySelector("#wxAt").textContent=d.wxAt?"Останнє успішне оновлення · "+d.wxAt+" · "+(d.wxBrowser?"Браузер":"Годинник")+(d.wxFresh?"":" · дані застаріли"):"Успішних оновлень поки немає";
+ document.querySelector("#outRH").textContent="Вологість надворі · "+(d.outRH==null?"—":d.outRH+" %");
+
+ const backup=document.querySelector("#getSky");
+ if(d.needWx&&!backup.disabled&&Date.now()>nextBackup&&!document.hidden){nextBackup=Date.now()+300000;backup.onclick()}
+ for(const [key,value] of Object.entries(d)){
+  if(key==='pass'||staged.has(key)||value==null)continue;
+  const el=fields.namedItem(key);
+  if(!el||protectedField(el))continue;
+  if(networkEdits.has(key))continue;
+  if(key==='pBias'){
+   if(protectedField(hp)||protectedField(hg))continue;
+   hp.value=Number(value).toFixed(2);
+   hg.value=Math.max(-150,Math.min(150,Number(value)*0.75006168)).toFixed(2);
+  }
+  if(el.value!==String(value)){
+   el.value=String(value);
+
+  }
+ }
+ showGeometry();
+ showFixedOffset();
+ for(const slider of [fields.light,fields.speedMs,fields.scrollRate,fields.saveSpeed,fields.saveLevel,fields.textSpeed,fields.oledSmallLevel,fields.oledLargeLevel])slider.nextElementSibling.value=slider.value;
+
+}
+let pending22=false,seen22=null;
+function show22(d){
+ const by=id=>document.getElementById(id);
+ if(!by('check22')||d.ghMode==null)return;
+ const box=by('new23');
+ box.hidden=!d.ghNew;
+ box.textContent=d.ghNew?"Нове в PLUS "+d.ghVersion+'\n'+(d.ghNotes?'• '+d.ghNotes.split('\n').join('\n• '):"Подробиці за посиланням «Що нового»."):'';
+ seen22=d;
+ const mode=d.ghMode, busy=mode!==0||pending22;
+ by('versions22').textContent="Встановлено "+d.firmware+' · GitHub '+(d.ghVersion?'PLUS '+d.ghVersion:'—');
+ by('at22').textContent="Успішна перевірка · "+(d.ghAt||"поки немає");
+ by('status22').textContent=mode===1?"Перевіряю GitHub…":mode===2?(d.ghPercent>=100?"Перевіряю образ…":"Завантаження · "+d.ghPercent+' %'):mode===3?"Перезапуск…":d.ghError||(d.ghNew?"Доступне оновлення":d.ghVersion?"Нових версій немає":"Очікую перевірку…");
+ by('bar22').hidden=mode!==2;by('bar22').value=d.ghPercent;
+ by('check22').disabled=busy||!d.ghOnline;
+ by('install22').hidden=!d.ghNew;by('install22').disabled=busy||!d.ghNew||!d.ghOnline;
+ by('install22').textContent="Встановити PLUS "+d.ghVersion;
+ for(const el of document.querySelectorAll('#updateBox form input,#updateBox form button'))el.disabled=busy||manualUploading;
+}
+async function command22(action){
+ if(pending22||!seen22||seen22.ghMode)return;
+ const d=seen22, msg=document.getElementById('status22');
+ if(saving||staged.size){msg.textContent="Дочекайтеся збереження налаштувань";return}
+ pending22=true;show22(d);
+ try{
+  const body=new URLSearchParams({token:d.webToken,action,version:d.ghVersion,digest:d.ghDigest||''});
+  const reply=await request('/github',{method:'POST',body},10000);
+  if(!reply.ok)throw Error();
+  msg.textContent=action==='check'?"Перевіряю GitHub…":"Підготовка до встановлення…";
+ }catch{msg.textContent="Команду не підтверджено. Перевірте зв’язок і версію."}
+ finally{pending22=false;}
+}
+if(document.getElementById('check22')){
+ document.getElementById('check22').onclick=()=>command22('check');
+ document.getElementById('install22').onclick=()=>command22('install');
+}
+async function refresh(){
+ if(changing19||reauth19||saving||document.hidden)return;
+ if(polling){queuedRefresh=true;return}
+ polling=true;
+ const seen=revision;
+ try{
+  const r=await request('/info');
+  if(r.status===423){window.location.replace('/');return}
+  if(!r.ok)throw Error();
+  const d=JSON.parse(r.body);
+  if(saving||seen!==revision)return;
+  
+  matrixFps.textContent=Number.isFinite(d.matrixFps)?'· '+fpsFormat.format(d.matrixFps)+" кадр/с":"· — кадр/с";
+  badge.textContent='● DEMO';badge.classList.add('online');
+  document.querySelector('#netName').textContent=d.activeSsid||(d.ssid||d.backupSsid?"Немає підключення":"Не налаштовано");
+  if(pendingPrimary!==null&&d.primaryWifiTest>=2){
+   netMsg.textContent=d.primaryWifiTest===2?"Основну мережу збережено":"Налаштування основної мережі не збережено. Перевірте назву й пароль.";
+   if(d.primaryWifiTest===2&&fields.ssid.value===pendingPrimary&&!fields.pass.value)networkEdits.delete('ssid');
+   pendingPrimary=null;
+  }
+  document.querySelector('#statusline').textContent=d.status;
+  if(loaded&&bootTag!==d.bootTag){window.location.reload();return}
+  show22(d);showTouch(d);
+  const ver=document.querySelector('#fwLabel');
+  if(ver){ver.textContent=d.firmware||'—';ver.title=d.build||'';}
+  document.querySelector('#raw').textContent="Без поправок · "+(d.raw||"немає показів");
+  document.querySelector('#rtcStatus').textContent=d.rtcStatus||'';
+  showClock47(d);
+  document.querySelector('#probeLine').textContent='I²C · '+(d.probe||'—');
+  document.querySelector('#luxline').textContent=d.luxText||'';
+  applyRemote(d);
+  if(!loaded){bootTag=d.bootTag;loaded=true;wifi.disabled=wifiBackup.disabled=false}
+ }catch(err){
+  matrixFps.textContent="· — кадр/с";
+  badge.classList.remove('online');badge.textContent='● DEMO';
+ }finally{
+  polling=false;
+  if(queuedRefresh){queuedRefresh=false;setTimeout(refresh,30)}
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){held=null;refresh()}});
+window.addEventListener('pageshow',()=>refresh());
+const oledPreviews=['Small','Large'].map(size=>({
+ context:document.getElementById('oled'+size+'Frame').getContext('2d'),
+ status:document.getElementById('oled'+size+'FrameStatus')
+}));
+function paintOledFrames(bytes){
+ const visible=bytes.subarray(0,2);
+ if(visible.length!==2||visible.some(state=>state>2)||bytes.length!==2+1024*((visible[0]===2)+(visible[1]===2)))throw Error();
+ let offset=2;
+ for(let i=0;i<2;i++){
+  const {context,status}=oledPreviews[i],state=visible[i];
+  status.hidden=state===2;
+  if(state<2){
+   context.clearRect(0,0,128,64);
+   status.textContent=state===0?"Дисплей не виявлено":"Дисплей погашено";
+   continue;
+  }
+  const bitmap=context.createImageData(128,64);
+  for(let y=0;y<64;y++)for(let x=0;x<128;x++){
+   const pixel=(y*128+x)*4;
+   if(bytes[offset+(y>>3)*128+x]&(1<<(y&7))){
+    bitmap.data[pixel]=205;bitmap.data[pixel+1]=242;bitmap.data[pixel+2]=255;
+    bitmap.data[pixel+3]=255;
+   }
+  }
+  context.putImageData(bitmap,0,0);
+  offset+=1024;
+ }
+}
+let frameTimer=0,frameBusy=false;
+function previewVisible(){return !document.hidden&&(!panels[0].hidden||!panels[2].hidden||!panels[3].hidden)}
+function scheduleFrame(delay=0){
+ clearTimeout(frameTimer);
+ if(previewVisible()&&!frameBusy)frameTimer=setTimeout(readFrame,delay);
+}
+async function readFrame(){
+ if(changing19||reauth19||!previewVisible()||frameBusy)return;
+ if(saving||!loaded){scheduleFrame(150);return}
+ const oled=!panels[3].hidden;
+ frameBusy=true;
+ const start=performance.now(),ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),2200);
+ let retry=0;
+ try{
+  const r=await fetch(oled?'/oled/frame':'/frame',{signal:ac.signal,cache:'no-store'});
+  if(!r.ok)throw Error();
+  const bytes=new Uint8Array(await r.arrayBuffer());
+  if(oled)paintOledFrames(bytes);
+  else{
+   paintFrame(bytes);
+   if(!panels[2].hidden)mirror16();
+  }
+ }catch(e){
+  if(oled)for(const {context,status} of oledPreviews){
+   context.clearRect(0,0,128,64);
+   status.hidden=false;status.textContent="Немає кадру · повтор…";
+  }
+  else{
+   frameStatus.textContent="Немає кадру · повтор…";
+   frameStatus.style.color='#ffbb71';
+  }
+  retry=1200;
+ }finally{
+  clearTimeout(timeout);frameBusy=false;
+  scheduleFrame(oled===!panels[3].hidden?(retry||Math.max(25,(oled?250:33)-(performance.now()-start))):0);
+ }
+}
+document.addEventListener('visibilitychange',()=>scheduleFrame());
+refresh();setInterval(refresh,1000);scheduleFrame();;
+
+</script></html>
