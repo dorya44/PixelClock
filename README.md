@@ -2,6 +2,10 @@
 
 Часы на ESP32-WROOM-32 с двумя–четырьмя матрицами WS2812B, погодой, календарём и управлением через браузер. На двух матрицах экраны чередуются. С третьей или четвёртой панелью часы остаются слева, а справа сменяются секунды, погода и показания датчиков. Два дополнительных OLED могут работать одновременно.
 
+**[Открыть интерактивное демо](https://dorya44.github.io/PixelClock/demo.html)** · [Українська](https://dorya44.github.io/PixelClock/demo-uk.html) · [English](https://dorya44.github.io/PixelClock/demo-en.html)
+
+Попробуйте настройки часов, посмотрите анимацию матриц и графики датчиков прямо в браузере. Плата ESP32 не нужна. Данные в демо вымышленные.
+
 **[Установить через USB](https://dorya44.github.io/PixelClock/)** · [Скачать OTA](https://dorya44.github.io/PixelClock/Clock-OTA.bin) · [Схема подключения PDF](Wiring.pdf)
 
 [Выпуски](https://github.com/dorya44/PixelClock/releases) · [История изменений](CHANGELOG.md)
