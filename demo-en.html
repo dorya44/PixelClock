@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Pixel Clock · Settings</title>
+<title>PLUS 81 · Demo · Pixel Clock · Settings</title>
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAS0lEQVR42mNgoAXwuLDlPzZMtGYBeX2smKAh+DQTNASb5s+//xNnCC6bcRmAYQhNDUDGJBtAdGAOvAGkGkJSWqBqaiQpP5CdmUgFAFu6Gh0x3/2JAAAAAElFTkSuQmCC">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -70,7 +70,7 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 #hourlyForecast table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.88rem}
 #hourlyForecast th,#hourlyForecast td{text-align:left;padding:5px;border-bottom:1px solid #32435a}
 #hourlyForecast td:first-child{white-space:nowrap}
-#webTouch{background:#71edcc;color:#092420;border:1px solid #a3ffe6;font-weight:700;box-shadow:0 0 0 2px #71edcc33;padding:10px 14px;touch-action:none;user-select:none}
+#webTouch{background:#71edcc;color:#092420;border:1px solid #a3ffe6;font-weight:700;box-shadow:0 0 0 2px #71edcc33;padding:6px 12px;line-height:1.25;touch-action:none;user-select:none}
 #webTouch:active{background:#43c4a6;transform:translateY(1px)}
 #webTouch:disabled{box-shadow:none;opacity:.55}
 .headerActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -97,19 +97,41 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 .oledPreview{position:relative;background:#03080c;border:1px solid #284258;border-radius:10px;overflow:hidden;aspect-ratio:2;width:min(100%,256px);margin:2px 0 5px}
 .oledPreview canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .oledPreview small{position:absolute;inset:0;display:grid;place-items:center;text-align:center;margin:0;padding:4px}
+.climateChart64{display:block;width:100%;height:155px;margin-top:4px;background:#0c1522;border-radius:8px}
+
+.stickyHeader68{position:sticky;top:0;z-index:20;isolation:isolate;margin-top:-20px;padding:20px 0 8px;background:#0a101a}
+.stickyHeader68:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;box-shadow:0 0 0 100vmax #0a101a;clip-path:inset(0 -100vmax)}
+.stickyHeader68 nav{position:static;margin:8px 0 0}
+@media(max-width:780px){.stickyHeader68{margin-top:-12px;padding-top:12px}}
+.wifi75{position:relative}.wifi75 input{padding-right:32px}.wifi75>button{position:absolute;right:0;bottom:0;height:38px;padding:0 9px;color:#71edcc}
+.list75{position:absolute;top:100%;left:0;z-index:8;width:100%;max-height:195px;overflow:auto;background:#0c1522;border:1px solid #35536b;border-radius:8px}
+.list75 button,.list75 small{display:block;width:100%;text-align:left;padding:9px;overflow-wrap:anywhere}.list75 button:hover,.list75 button:focus{background:#234346}
+
+.pw80{display:block;position:relative;margin-top:4px}
+.pw80 input{margin:0;padding-right:45px}
+.pw80 input::-ms-reveal{display:none}
+.pw80 button{position:absolute;right:1px;top:1px;width:42px;height:calc(100% - 2px);padding:0;margin:0;display:grid;place-items:center;background:transparent;color:#adc6dd;border:0;cursor:pointer}
+.pw80 button:hover,.pw80 button[aria-pressed=true]{color:#70e6cc;background:#70e6cc12}
+.pw80 svg{width:20px;height:20px;pointer-events:none}
+.pw80 button[aria-pressed=false] path{display:none}
+.pw80 input::placeholder{color:#9bb4c9;opacity:1}
+#gate81{color:#edf6ff;background:#141f2e;border:1px solid #37536a;border-radius:16px;width:min(370px,92vw);padding:18px}
+#gate81::backdrop{background:#020810bd}
+#gateForm81{display:grid;gap:13px}
+#gateErr81{color:#ffbf91}
 </style>
 <style>
-    #demoBanner{border:1px solid #3b716d;background:#112e35;border-radius:14px;padding:14px;margin:0 0 16px;display:grid;gap:7px}
+    #demoBanner{border:1px solid #3b716d;background:#112e35;border-radius:14px;padding:14px;margin:0 0 24px;display:grid;gap:7px}
     #demoBanner strong{color:#82f4d6;font-size:18px}#demoBanner p{color:#bddbdc}
     #demoBanner .demoActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     #demoBanner select{width:auto;margin:0}#demoBanner button{border:1px solid #47726e}
-    #updateBox,#accessBox,#feedback{display:none!important}
-    </style><aside id="demoBanner"><strong>PixelClock demo</strong><p>Readings are simulated. Settings apply only in this browser. Try the settings or hold the clock button.</p>
-    <div class="demoActions"><select id="demoLang" aria-label="Language"><option value="demo.html">Русский</option><option value="demo-uk.html">Українська</option><option value="demo-en.html">English</option></select><button id="demoReset" type="button">Reset demo</button></div></aside><header><h1>Pixel Clock <span><b id=sizeLabel>32 × 16</b> / <b id=fwLabel>…</b></span></h1>
+    #updateBox,#accessBox,#feedback,#feedbackBox,#primaryEye,#backupEye,#keyEye{display:none!important}
+    </style><aside id="demoBanner"><strong>PixelClock demo · PLUS 81</strong><p>Readings are simulated. Settings apply only in this browser. Try the settings or hold the clock button.</p>
+    <div class="demoActions"><select id="demoLang" aria-label="Language"><option value="demo.html">Русский</option><option value="demo-uk.html">Українська</option><option value="demo-en.html">English</option></select><button id="demoReset" type="button">Reset demo</button></div></aside><div class=stickyHeader68><header><h1>Pixel Clock <span><b id=sizeLabel>32 × 16</b> / <b id=fwLabel>…</b></span></h1>
 <div class=headerActions><div id=link>● Connecting…</div></div></header>
+<nav><button type=button aria-pressed=true>Display</button><button type=button aria-pressed=false>Sensors</button><button type=button aria-pressed=false>Events</button><button type=button aria-pressed=false>Device</button><button type=button aria-pressed=false>System</button></nav></div>
 <p id=statusline>Reading clock data…</p>
 <p role=status id=notice></p>
-<nav><button type=button aria-pressed=true>Display</button><button type=button aria-pressed=false>Sensors</button><button type=button aria-pressed=false>Events</button><button type=button aria-pressed=false>Device</button></nav>
 <form id=f method=post action=/save>
 <section>
 <div class=layout>
@@ -132,7 +154,11 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <article><h2>Brightness <span id=luxline></span></h2>
 <div class=grid><label>Brightness control<select name=autoLux><option value=1>Auto · GY-49<option value=0>Manual</select></label><label>Brightness<input type=range min=1 max=32 value=12 name=light oninput="this.nextElementSibling.value=this.value"><output>12</output></label><label>Minimum in darkness · 1–32<input type=number name=dimFloor required min=1 max=32 value=2></label><label>Threshold, lx<input required type=number name=luxMax value=500 min=5 max=10000 step=1></label></div>
 <small>In auto mode, the slider sets the maximum. A lower lux threshold makes the clock reach it sooner.</small></article>
-<article><h2>Night mode</h2><div class=grid><label>Night limit<select name=night><option value=1>On<option value=0>Off</select></label><label>Night limit, 1–32<input required type=number name=nightMax value=5 min=1 max=32 step=1></label><label>Start<input required name=from type=time value="23:00"></label><label>End<input required name=until type=time value="07:00"></label></div></article>
+<article><h2>Night mode</h2>
+<div class=grid><label>Night mode now<select id=nightNow67><option value=0>Off<option value=1>On</select></label>
+<div><button type=button id=nightAuto67>Return to schedule</button><small id=nightSource67></small></div></div>
+<p id=nightStatus67 role=status></p>
+<div class=grid><label>Automatically on schedule<select name=night><option value=1>On<option value=0>Off</select></label><label>Night limit, 1–32<input required type=number name=nightMax value=5 min=1 max=32 step=1></label><label>Start<input required name=from type=time value="23:00"></label><label>End<input required name=until type=time value="07:00"></label></div></article>
 </div>
 <article class=full><h2><b id=cycleTitle>Screen cycle</b> <span>Screen time in seconds, events per cycle · 0 disables</span></h2><div id=textCycleSettings class=grid hidden>
 <label class=full>Text speed, px/s<input type=range name=textSpeed value=16 min=6 max=60 step=1 oninput="this.nextElementSibling.value=this.value"><output>16</output></label>
@@ -147,7 +173,37 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <div class=grid><label>Offset, °C<input required type=number name=tBias value=0 min=-15 max=15 step=0.1></label><label>Humidity, percentage points<input required type=number name=hBias value=0 min=-40 max=40 step=0.1></label><label>Offset, hPa<input type=number id=hp required min=-200 max=200 step=any value=0></label><label>Offset, mmHg<input type=number id=mmHg required min=-150 max=150 step=any value=0></label></div>
 <input type=hidden name=pBias value=0>
 <label>Pressure units on display and in browser<select name=mm><option value=0>hPa<option value=1>mmHg</select></label>
-<small>Subtract the sensor reading from the reference reading to get the offset. For pressure, fill in either field.</small><p id=probeLine></p></article>
+<small>Subtract the sensor reading from the reference reading to get the offset. For pressure, fill in either field.</small><p id=probeLine></p>
+<p>Dew point · <b id=dewValue64>—</b></p>
+<small>Calculated from corrected indoor temperature and humidity. BMP280 does not measure humidity.</small></article>
+<details class=fold id=historyFold64><summary>Indoor sensor history</summary><article id=climateHistory64>
+<label>Period<select id=historyRange64><option value=24>24 hours</option><option value=168>7 days</option></select></label>
+<p id=historyEmpty64>The chart needs completed 10-minute intervals.</p>
+<p id=historyError64 hidden>Could not load history.</p>
+<p id=historyRam64 hidden>Persistent storage is unavailable. History will last until restart.</p>
+<label>Temperature · °C<canvas class=climateChart64 data-color="#ffae66" aria-label="Temperature" role=img></canvas></label>
+<label>Humidity · %<canvas class=climateChart64 data-color="#68d8eb" aria-label="Humidity" role=img></canvas></label>
+<label>Pressure · <span id=historyUnit64>hPa</span><canvas class=climateChart64 data-color="#b9a0ff" aria-label="Pressure" role=img></canvas></label>
+<small>10-minute averages. Chart times use the browser time zone. Gaps indicate missing data.</small></article></details>
+<article><h2>Threshold alerts</h2>
+<label>Alerts<select name=alOn><option value=0>Off<option value=1>On</select></label>
+<p>Current deviations · <b id=alertStatus65>—</b></p><details class=fold><summary>Thresholds and display</summary><div class="grid foldBody">
+<label>Temperature<select name=alTemp><option value=1>On<option value=0>Off</select></label>
+<label>Humidity<select name=alHum><option value=1>On<option value=0>Off</select></label>
+<label>Temperature below, °C<input type=number name=alTLo value=16 min=-40 max=85 step=0.1 required></label>
+<label>Temperature above, °C<input type=number name=alTHi value=28 min=-40 max=85 step=0.1 required></label>
+<label>Humidity below, %<input type=number name=alHLo value=30 min=0 max=100 step=0.1 required></label>
+<label>Humidity above, %<input type=number name=alHHi value=65 min=0 max=100 step=0.1 required></label>
+<label>Pressure<select name=alPress><option value=0>Off<option value=1>On</select></label>
+<label>Show at night<select name=alNight><option value=0>Off<option value=1>On</select></label>
+<label>Pressure below · <span class=alertUnit66>hPa</span><input type=number id=alPLoView step=any required></label><input type=hidden name=alPLo value=970>
+<label>Pressure above · <span class=alertUnit66>hPa</span><input type=number id=alPHiView step=any required></label><input type=hidden name=alPHi value=1050>
+<label>Repeat cooldown, min<input type=number name=alGap value=30 min=5 max=1440 step=1 required></label>
+</div><small>An alert scrolls after two readings beyond the threshold. The reading must return to range and cross the threshold again to repeat. Pressure is local and corrected.</small></details>
+</article>
+
+</div>
+<div class=layout>
 <article><h2>12-hour forecast</h2>
 <div class=grid><label>Forecast mode<select name=forecastMode><option value=0>Auto<option value=1>Open-Meteo<option value=2>Zambretti</select></label>
 <label>Elevation above sea level, m<input type=number name=forecastHeight min=-400 max=2500 step=1></label></div>
@@ -155,7 +211,6 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <p>Forecast source · <b id=forecastSource>—</b></p><p id=localForecast role=status>—</p><small id=forecastDelta></small>
 <details id=hourlyForecast hidden><summary>Hourly forecast</summary>
 <table><thead><tr><th>Local time</th><th>°C</th><th>Weather</th><th>Precipitation chance, %</th></tr></thead><tbody id=forecastHours></tbody></table></details></article>
-</div>
 <article><h2>Time and weather</h2>
 <label>DS3231 backup clock<select name=rtcOn><option value=0>Off<option value=1>On · 0x68</select></label>
 <p id=rtcStatus></p><small>Enable only for a DS3231. It stores UTC and can be set manually or after network synchronization.</small>
@@ -170,6 +225,7 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <p id=clockStatus47 role=status></p></details>
 <div class=grid><label>Latitude<input type=number step=any min=-90 max=90 name=lat placeholder="55.75"></label><label>Longitude<input type=number step=any min=-180 max=180 name=lon placeholder="37.62"></label></div>
 <small>Enter both coordinates for the forecast. Data from <span>Open-Meteo</span>.</small><p id=wx></p><p id=wxAt></p><p id=outRH></p><small>The orange house indicates indoor humidity. The blue rain cloud indicates outdoor humidity. The clock checks every 15 minutes and retries after 2 minutes on error.</small><button type=button id=getSky>Update weather from browser</button><small>If the clock cannot fetch weather, the open page requests it from Open-Meteo using the saved coordinates.</small><small id=wxNote></small></article>
+</div>
 </section>
 <section hidden id=calendarTab>
 <div class=calendarColumn>
@@ -211,8 +267,6 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 </section>
 <section hidden>
 <div class=layout>
-<article><h2>Language</h2><label>Interface language<select name=uiLang><option value=ru>Русский<option value=uk>Українська<option value=en>English</select></label>
-<small>Applies to the web interface, OLEDs and matrices.</small></article>
 <article><h2>Matrix setup</h2>
 <label>Number of matrices<select name=tiles><option value=2>2 · 32 × 16<option value=3>3 · 48 × 16<option value=4>4 · 64 × 16</select></label>
 <small>Connect new panels in order on the right. The first two display the clock. Choose the mode for the right side on the Display tab.</small><details class=fold><summary>Wiring and orientation</summary><div class="grid foldBody"><label>Sacrificial WS2812B<select name=skip><option value=1>Yes<option value=0>No</select></label><label>Swap 1 and 2<select name=swap><option value=0>No<option value=1>Yes</select></label><label>First wired panel<select name=tileA></select></label><label>Second wired panel<select name=tileB></select></label><label id=third hidden>Third wired panel<select name=tileC></select></label><label id=fourth hidden>Fourth wired panel<select name=tileD></select></label></div>
@@ -220,13 +274,28 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 </div>
 <article><h2>Wi-Fi · <span id=netName></span></h2>
 <div class=grid>
-<div><h2>Primary network</h2><label>Network name<input name=ssid maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="2.4 GHz network name"></label><label>Network password<input type=password name=pass autocomplete=new-password maxlength=63 placeholder="Leave blank to keep the current password" disabled></label>
+<div><h2>Primary network</h2><div class=wifi75><label>Network name<input name=ssid readonly maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="2.4 GHz network name"></label><button type=button aria-label="Available networks" aria-expanded=false>▾</button><div class=list75 hidden></div></div><label>Network password<input type=password disabled name=pass autocomplete=new-password maxlength=63></label><div class=line><small id=primaryState></small><button type=button id=primaryEye disabled>Show Wi-Fi password</button></div>
 <button class=primary type=button id=wifiBtn disabled>Connect to Wi-Fi</button></div>
-<div><h2>Additional network</h2><label>Network name<input name=backupSsid maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="2.4 GHz network name"></label><label>Network password<input type=password name=backupPass autocomplete=new-password maxlength=63 placeholder="Leave blank to keep the current password" disabled></label>
-<button class=primary type=button id=wifiBackupBtn disabled>Save additional network</button></div>
+<div><h2>Additional network</h2><div class=wifi75><label>Network name<input name=backupSsid readonly maxlength=32 autocomplete=off autocapitalize=none spellcheck=false placeholder="2.4 GHz network name"></label><button type=button aria-label="Available networks" aria-expanded=false>▾</button><div class=list75 hidden></div></div><label>Network password<input type=password disabled name=backupPass autocomplete=new-password maxlength=63></label><div class=line><small id=backupState></small><button type=button id=backupEye disabled>Show Wi-Fi password</button></div>
+<button class=primary type=button id=wifiBackupBtn disabled>Save additional network</button><button type=button id=try75 disabled>Test and return</button><button type=button id=stay76 disabled>Switch to additional network</button></div>
 </div>
-<small>At startup or after losing the connection, the clock tries the primary network, then the additional one. Leave the password blank for a new open network. To remove the additional network, clear its name and save.</small><p id=netMsg role=status></p></article>
-<article><h2>PixelClock Demo</h2><p>Firmware, login and real networks are unavailable in the demo.</p></article><article id=oledSettings><h2>OLED displays</h2>
+<small>At startup or after losing the connection, the clock tries the primary network, then the additional one. Leave the password blank for a new open network. To remove the additional network, clear its name and save.</small><small>Testing from the main network saves a working profile and reconnects. When switching, connect your phone or PC to the same network as the clock.</small><span>Open pixelclock.local in this tab</span><p id=netMsg role=status></p>
+<details class=fold><summary>Clock hotspot</summary>
+<div class="layout foldBody">
+<label>Hotspot while connected to Wi-Fi<select id=keep77 disabled><option value=0>Off</option><option value=1>On</option></select></label>
+<small>The fallback hotspot remains available if both networks are lost. The clock does not share internet access.</small>
+<p id=apStatus77></p><span id=apLink77 hidden></span>
+<label>Hotspot name<input id=hotName readonly maxlength=32 autocomplete=off autocapitalize=none spellcheck=false></label>
+<label>Hotspot password<input id=hotPass type=password disabled autocomplete=new-password maxlength=63></label>
+<div class=line><small id=keyState></small><button type=button id=keyEye disabled>Show Wi-Fi password</button></div>
+<small>Name up to 32 bytes. Password 8–63 ASCII characters. Leave blank to keep it.</small>
+<button type=button id=hotSave disabled>Save hotspot</button>
+<p role=status id=apMsg77></p></div></details></article>
+<div hidden><span id=msg65Error>Request failed.</span>
+<span id=msg65Exported>Backup prepared.</span><span id=msg65Imported>Settings applied.</span>
+<span id=msg65Invalid>Import failed. Check the file format and values.</span>
+<span id=msg65Confirm>Apply settings from the file to the clock?</span></div>
+<article id=oledSettings><h2>OLED displays</h2>
 <div class=grid>
 <div class=layout>
 <h2>0,96″ · SSD1306 <span id=oledSmallStatus>—</span></h2>
@@ -250,19 +319,50 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 </div>
 <small>0 disables the startup IP on OLEDs.</small></article>
 </section>
-
-
+<section hidden id=systemTab><article style="grid-column:1/-1"><h2>PixelClock PLUS 81</h2><p>Firmware, login and real networks are unavailable in the demo.</p></article>
+<div class=layout>
+<article><h2>Language</h2><label>Interface language<select name=uiLang><option value=ru>Русский<option value=uk>Українська<option value=en>English</select></label>
+<small>Applies to the web interface, OLEDs and matrices.</small></article>
+<article><h2>Settings backup</h2>
+<small>The JSON file contains saved display, time and sensor settings. Passwords, Wi-Fi networks, personal calendar and measurement history are excluded. Import applies the values in the file to current settings.</small>
+<div class=grid><button type=button class=primary id=export65>Download backup</button><button type=button id=import65>Import backup</button></div>
+<input type=file id=file65 accept=".json,application/json" hidden><p id=backupStatus65 role=status></p></article>
+</div>
+<div class=layout>
+<article><div class=line><h2>ESP32 diagnostics</h2><button type=button id=diagRefresh65>Refresh</button></div>
+<div class=grid>
+<small>Uptime</small><b id=diag65uptime>—</b>
+<small>Chip</small><b id=diag65chip>—</b>
+<small>Reset reason</small><b id=diag65reset>—</b>
+<small>Free / minimum RAM</small><b id=diag65heap>—</b>
+<small>Largest RAM block</small><b id=diag65largest>—</b>
+<small>Free / total PSRAM</small><b id=diag65psram>—</b>
+<small>Firmware / OTA space</small><b id=diag65flash>—</b>
+<small>Wi-Fi</small><b id=diag65wifi>—</b>
+<small>Matrix frame rate, fps</small><b id=diag65fps>—</b>
+<small>Sensor</small><b id=diag65sensor>—</b>
+<small>OLED small / large</small><b id=diag65oled>—</b>
+<small>History storage</small><b id=diag65storage>—</b>
+<small>Password errors since boot</small><b id=diag65denied>—</b>
+<small>Wi-Fi reconnect</small><b id=diag65retry>—</b>
+</div><p id=diagStatus65 role=status></p></article>
+</div>
+</section>
 </form>
+<div hidden>
+<span id=text67Schedule>Scheduled</span><span id=text67Manual>Manual</span>
+<span id=text67NightError>Night mode command was not confirmed.</span>
+</div>
 <article id=accessBox hidden style="margin-top:12px">
 <h2>Web interface login</h2>
 <small>Current username · <b id=currentLogin></b>. These credentials protect settings and firmware updates. Wi-Fi and PixelClock-32 passwords stay the same.</small>
 <details><summary>Forgot your password?</summary><small>Hold BOOT for 10 seconds on the running clock until a green check appears. Release early to cancel. Release it and open the IP shown on the matrices. Anyone on the network can set a new password for five minutes. If no password is set, your previous credentials still work. Wi-Fi, events and settings are preserved.</small></details>
 <form id=loginForm method=post action=/access class=grid>
 <label>Username<input id=webLogin autocomplete=username maxlength=32 required autocapitalize=none spellcheck=false></label>
-<label>Current password<input id=webOld type=password autocomplete=current-password required maxlength=128></label>
-<label>New password<input id=webNext type=password autocomplete=new-password maxlength=96 placeholder="Leave blank to keep the current one"></label>
-<label>Repeat new password<input id=webAgain type=password autocomplete=new-password maxlength=96></label>
-<small>Username · up to 32 Latin letters, digits and the characters . _ -<br>Password · 12–96 ASCII characters without spaces. Use a unique password and save it before changing it.</small>
+<label>Current password<input id=webOld placeholder="••••••••" type=password disabled autocomplete=current-password required maxlength=128></label>
+<label>New password<input id=webNext type=password disabled autocomplete=new-password maxlength=96 placeholder="Leave blank to keep the current one"></label>
+<label>Repeat new password<input id=webAgain type=password disabled autocomplete=new-password maxlength=96></label>
+<small>Username · up to 32 Latin letters, digits and the characters . _ -<br>Password · 12–96 ASCII characters without spaces. Use a unique password and save it before changing it.</small><small>Password set. Enter the current password to make changes. The eye only shows entered text.</small>
 <button type=submit class=primary id=saveAccess disabled>Change login details</button>
 </form>
 <p role=status id=accessStatus></p>
@@ -274,7 +374,7 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <small id=at22></small>
 <p id=status22 role=status></p>
 <progress id=bar22 max=100 value=0 hidden style="width:100%;accent-color:#69e9c9"></progress>
-<details><summary style="cursor:pointer">What changed in PLUS 63</summary><ul id=notes23><li>Faster OLED I²C transfers. Only changed regions are sent, with transfer timing diagnostics.</li></ul></details>
+<details><summary style="cursor:pointer">What changed in PLUS 81</summary><ul id=notes23><li>Fixed hotspot recovery. Confirm your web password to view stored Wi-Fi passwords.</li></ul></details>
 <div id=new23 hidden style="white-space:pre-line;color:#ffc768;margin:12px 0;overflow-wrap:anywhere"></div>
 <button type=button class=primary id=install22 hidden disabled>Set</button>
 <small>The clock checks GitHub when it connects and once a day. Use the button to install. Keep power on until the clock restarts.</small>
@@ -282,6 +382,13 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
 <form id=manualOta class=grid action=/ota method=post enctype=multipart/form-data><input required type=file name=update accept=".bin"><button class=primary>Upload firmware</button></form>
 <progress id=manualBar max=100 value=0 hidden style="width:100%;accent-color:#69e9c9"></progress>
 <p id=manualStatus role=status></p></details></article>
+<article id=feedbackBox hidden style="margin-top:12px"><h2>Feedback</h2></article>
+<dialog id=gate81 aria-labelledby=title81><form id=gateForm81 method=dialog>
+<h2 id=title81>View Wi-Fi password</h2>
+<label>Web interface password<input type=password disabled id=confirm81 autocomplete=off maxlength=128 required></label>
+<small id=gateErr81 role=status hidden></small>
+<div class=line><button type=button id=cancel81>Cancel</button><button class=primary id=show81>Show</button></div>
+</form></dialog>
 <script>(() => {
   'use strict';
   const lang=document.documentElement.lang;
@@ -290,12 +397,12 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
     uk:{home:'ДІМ',out:'НАДВОРІ',pressure:'ТИСК',humidity:'ВОЛОГІСТЬ',expected:'Очікується',rain:'Хмарно',source:'Годинник',sample:'Демо · дані вигадані',sent:'Повідомлення показано в демо',stopped:'Показ зупинено',manual:'Вручну'},
     en:{home:'HOME',out:'OUTDOORS',pressure:'PRESSURE',humidity:'HUMIDITY',expected:'Expected',rain:'Cloudy',source:'Clock',sample:'Demo · simulated data',sent:'Message shown in demo',stopped:'Display stopped',manual:'Manual'}
   }[lang]||{};
-  const storageKey='pixelclock-demo-v1';
+  const storageKey='pixelclock-demo-v81';
   const read=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{return {}}};
   const sampleTitle=lang==='uk'?'Демо: день народження':lang==='en'?'Demo: birthday':'Демо: день рождения';
   let saved=read(),settings=saved.settings||{},rows=saved.rows||[['00000615','BD',sampleTitle]],rev=saved.rev||1;
   let touch=0,night=null,message='',messageUntil=0,clockOffset=0;
-  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify({settings,rows,rev}))}catch{}};
+  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify({settings,rows,rev,apOn}))}catch{}};
   const form=document.getElementById('f'),base={};
   for(const el of form.elements){
     if(!el.name||el.name==='pass'||el.name==='backupPass')continue;
@@ -329,12 +436,45 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
     const a=minutes(val('from')),b=minutes(val('until')),t=p.h*60+p.m;
     return a===b|| (a<b?t>=a&&t<b:t>=a||t<b);
   }
+  const say=(ru,uk,en)=>({ru,uk,en})[lang];
+  const networks=['Home Demo','Studio Demo','Pixel Lab','Cafe Demo'];
+  let active=val('ssid'),apOn=!!saved.apOn;
+  function indoor(){
+    const t=22.4+Number(val('tBias')),h=46+Number(val('hBias')),p=1012.8+Number(val('pBias'));
+    const g=Math.log(h/100)+17.62*t/(243.12+t);
+    return {t,h,p,temp:(t>0?'+':'')+Number(t.toFixed(1)),rh:Math.round(h),pressure:(p*(+val('mm')?0.75006168:1)).toFixed(1),dew:243.12*g/(17.62-g)};
+  }
+  function deviations(){
+    const m=indoor();
+    if(!+val('alOn'))return say('Выключено','Вимкнено','Disabled');
+    const out=[];
+    for(const [key,k,v,title] of [['Temp','T',m.t,'°C'],['Hum','H',m.h,'%'],['Press','P',m.p,+val('mm')?'mmHg':'hPa']]){
+      if(!+val('al'+key))continue;
+      const direction=v<+val('al'+k+'Lo')?'↓':v>+val('al'+k+'Hi')?'↑':'';
+      if(direction)out.push(direction+' '+(title==='mmHg'?m.pressure:Number(v.toFixed(1)))+' '+title);
+    }
+    return out.join(' · ')||say('В норме','У нормі','Normal');
+  }
+  function chart(path){
+    const n=path.endsWith('168')?1008:144,end=Math.floor(now().getTime()/600000)*600;
+    const v=new DataView(new ArrayBuffer(n*12));
+    for(let j=0;j<n;j++){
+      const i=j*12,h=(n-1-j)/6,w=h*Math.PI/12;
+      v.setUint32(i,end-h*3600,true);
+      v.setInt16(i+4,Math.round(224+15*Math.sin(w)+6*Math.sin(w/3)+2*Math.sin(w*5)),true);
+      v.setUint16(i+6,Math.round(460-63*Math.sin(w)+18*Math.sin(w*2)),true);
+      v.setUint16(i+8,Math.round(10128-43*Math.sin(w/2)-23*Math.sin(w/5)),true);
+    }
+    return new Response(v.buffer,{headers:{'X-Climate-Now':String(end)}});
+  }
+  const allowed=Object.keys(base).filter(k=>!['ssid','backupSsid'].includes(k));
   function info(){
     const p=dateParts(),time=pad(p.h)+':'+pad(p.m),d={...base,...settings};
     delete d.pass;delete d.backupPass;
-    return {...d,uiLang:lang,firmware:'PLUS 63 · Demo',build:'Browser simulation',bootTag:1,
-      webToken:'demo',webLogin:'demo',activeSsid:val('ssid'),connected:true,
-      status:'192.0.2.87 · 22.4 °C · 46 % · 14 °C',raw:'1012.8 hPa · 22.4 °C · 46 %',
+    return {...d,uiLang:lang,firmware:'PLUS 81 · Demo',build:'Browser simulation',bootTag:1,
+      webToken:'demo',webLogin:'demo',activeSsid:active,connected:true,apName78:'PixelClock Demo',apIp77:apOn?'192.0.2.1':'',keepAP77:apOn,primary78:true,backup78:true,hasKey78:true,
+      nightOverride:night===null?-1:Number(night),dewPoint:indoor().dew,historyPersistent:true,alertStatus:deviations(),
+      status:'192.0.2.87 · '+indoor().temp+' °C · '+indoor().rh+' % · '+indoor().pressure+(+val('mm')?' mmHg':' hPa')+' · '+words.out+' 14 °C · 72 %',raw:'1012.8 hPa · 22.4 °C · 46 %',
       wx:'Open-Meteo · Demo',wxAt:pad(p.d)+'.'+pad(p.mo)+'.'+p.y+' '+time,wxBrowser:false,wxFresh:true,
       outRH:72,needWx:false,wxGen:1,forecastSource:'Open-Meteo',localForecast:words.expected+' +11…+16 °C',
       forecastHourly:Array.from({length:12},(_,i)=>[pad((p.h+i)%24)+':00',12+i%5,10+i%4*10,words.rain]),
@@ -344,7 +484,7 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
       luxText:'GY-49 · 120 lx',matrixFps:nightOn(p)?20:29.8,
       touchView:touch,touchNight:nightOn(p),oledSmallFound:true,oledLargeFound:true,
       oledSmallTransferUs:18400,oledLargeTransferUs:23100,oledSmallTransferBytes:128,oledLargeTransferBytes:192,
-      oledSmallBusHz:400000,oledLargeBusHz:400000,ghMode:0,ghVersion:63,ghNew:false,ghOnline:false,
+      oledSmallBusHz:400000,oledLargeBusHz:400000,ghMode:0,ghVersion:81,ghNew:false,ghOnline:false,
       ghPercent:0,ghAt:'Demo',calYear:p.y,calRev:rev,calBusy:false,calErrors:0,showing:Date.now()<messageUntil};
   }
   function zoneOffset(){
@@ -387,14 +527,14 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
   }
   function screenText(id,p){
     const labels={
-      1:pad(p.h)+':'+pad(p.m),2:'+14 °C',3:'+22.4 °C',6:'46 %',
-      11:'72 %',7:val('mm')==='1'?'759.7 ↑':'1012.8 ↑',
+      1:+val('tiles')===3?pad(p.s):pad(p.h)+':'+pad(p.m),2:'+14 °C',3:indoor().temp+' °C',6:indoor().rh+' %',
+      11:'72 %',7:indoor().pressure+' ↑',
       8:pad(p.d)+'.'+pad(p.mo),4:'',5:'1234',15:'+11…+16 °C'
     };
     return labels[id]??'';
   }
   function cycleId(){
-    const ids=[['1','secTime'],['2','secSky'],['3','secHome'],['6','secRH'],
+    const ids=[[1,+val('tiles')===3?'secRight':'secTime'],['2','secSky'],['3','secHome'],['6','secRH'],
       ['11','secOutRH'],['7','secPres'],['8','secDate'],['4','secWave'],['15','secForecast']];
     const order=String(val('cycleOrder')||'0123456789');
     const list=order.split('').map(k=>ids[+k]).filter(Boolean)
@@ -457,9 +597,20 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
       }
       if(w>32&&!centered&&mode!==14){
         const right=mode===0?chosen:mode;
-        const colors={2:val('colSky'),3:val('colHome'),6:val('colRH'),11:val('colOutRH'),7:val('colPres'),8:val('colDate'),15:val('colForecast')};
+        const colors={1:val('colRight'),2:val('colSky'),3:val('colHome'),6:val('colRH'),11:val('colOutRH'),7:val('colPres'),8:val('colDate'),15:val('colForecast')};
         ctx.fillStyle=colors[right]||color;ctx.font='bold 10px monospace';ctx.textBaseline='middle';
+        if(right===4){
+          for(let x=33;x<w;x++){
+            ctx.fillStyle='hsl('+((x*12+Date.now()/12)%360)+',100%,55%)';
+            ctx.fillRect(x,6+Math.round(4*Math.sin(x*.35+Date.now()/350)),1,4);
+          }
+        }
         const text=screenText(right,p);
+        if(right===15&&w===64){
+          ctx.save();ctx.beginPath();ctx.rect(32,0,32,16);ctx.clip();
+          ctx.font='9px monospace';const line=words.expected+' '+words.rain+' '+text;
+          ctx.fillText(line,64-Date.now()/60%(32+ctx.measureText(line).width),8);ctx.restore();
+        }else
         if(text)ctx.fillText(text,34,8,w-35);
       }
     }
@@ -488,14 +639,14 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
     const center=(y,s,scale=1)=>label(Math.max(0,Math.floor((128-[...s].length*6*scale)/2)),y,s,scale);
     const time=pad(p.h)+(p.s%2?' ':':')+pad(p.m);
     const arrow=()=>{const a=[4,14,21,4,4,4,4];for(let y=0;y<7;y++)for(let x=0;x<5;x++)if(a[y]&(16>>x))pixel(121+x,56+y)};
-    const pressure=val('mm')==='1'?'759.7 '+(lang==='en'?'MMHG':'ММ РТ.СТ.'):'1012.8 '+(lang==='en'?'HPA':'ГПА');
+    const unit=+val('mm')?(lang==='en'?'MMHG':'ММ РТ.СТ.'):(lang==='en'?'HPA':'ГПА'),pressure=indoor().pressure+' '+unit;
     const view=+val(prefix+'View');
     if(view===1){center(11,time,4);center(46,pad(p.d)+'.'+pad(p.mo)+'.'+p.y,2)}
     else if(view===2){center(0,words.out);center(11,'+14°C',3);center(40,words.rain);label(0,56,words.humidity);label(96,56,'72 %')}
-    else if(view===4){center(0,words.pressure);center(13,'1012.8',3);center(41,'HPA');center(56,lang==='en'?'RISING':lang==='uk'?'ЗРОСТАЄ':'РАСТЁТ');arrow()}
+    else if(view===4){center(0,words.pressure);center(13,indoor().pressure,3);center(41,unit);center(56,lang==='en'?'RISING':lang==='uk'?'ЗРОСТАЄ':'РАСТЁТ');arrow()}
     else if(view===5){center(0,words.expected);center(12,'Open-Meteo');center(28,'+11..+16 °C',2);center(53,lang==='en'?'PRECIP. UP TO 20%':lang==='uk'?'ОПАДИ ДО 20%':'ОСАДКИ ДО 20%')}
-    else if(view===3){center(0,time,2);label(0,24,words.home+' +22.4 °C  46 %');label(0,37,words.out+' +14 °C  72 %');label(0,56,pressure);arrow()}
-    else{label(0,0,words.home);label(0,8,'+22.4 °C  46 %');label(0,20,words.out);label(0,28,'+14 °C  72 %');label(0,48,words.pressure);label(0,56,pressure);arrow()}
+    else if(view===3){center(0,time,2);label(0,24,words.home+' '+indoor().temp+' °C  '+indoor().rh+' %');label(0,37,words.out+' +14 °C  72 %');label(0,56,pressure);arrow()}
+    else{label(0,0,words.home);label(0,8,indoor().temp+' °C  '+indoor().rh+' %');label(0,20,words.out);label(0,28,'+14 °C  72 %');label(0,48,words.pressure);label(0,56,pressure);arrow()}
     return out;
   }
 
@@ -507,6 +658,15 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
   }
   window.fetch=async (url,options={})=>{
     const path=String(url);
+    if(path.startsWith('/history?'))return chart(path);
+    if(path==='/diagnostics')return json({uptime:86400+Math.floor(performance.now()/1000),chip:'ESP32 · Demo',cores:2,cpu:240,reset:'Demo',heap:126976,minHeap:92700,maxHeap:61440,freePsram:0,psram:0,sketch:1766448,otaFree:1966080,wifi:true,ip:'192.0.2.87',rssi:-54,fps:info().matrixFps,sensor:true,smallOled:true,largeOled:true,historyStorage:true,denied79:0});
+    if(path.startsWith('/wifi/scan'))return json(networks.map((name,i)=>({name,db:-42-i*9})));
+    if(path==='/wifi/ap'){
+      const cmd=new URLSearchParams(options.body).get('action');
+      if(!['on','off'].includes(cmd))return text(words.sample,403);
+      apOn=cmd==='on';persist();return text('OK');
+    }
+    if(path==='/backup')return json({format:'PixelClock-settings',schema:1,allowed,settings:Object.fromEntries(allowed.map(k=>[k,String(val(k))]))});
     if(path==='/info')return json(info());
     if(path==='/frame')return new Response(matrix());
     if(path==='/oled/frame'){
@@ -514,18 +674,23 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
       out[0]=a?2:1;out[1]=b?2:1;let n=2;if(a){out.set(a,n);n+=1024}if(b)out.set(b,n);
       return new Response(out);
     }
-    if(path==='/save'){
+    if(path==='/save'||path==='/restore-settings'){
       const patch=Object.fromEntries(new URLSearchParams(options.body));
+      for(const k of Object.keys(patch))if(!allowed.includes(k))delete patch[k];
+      if(patch.timeZone&&![...form.elements.timeZone.options].some(o=>o.value===patch.timeZone))return text('Invalid',400);
+      if(patch.tiles&&!['2','3','4'].includes(patch.tiles))return text('Invalid',400);
       Object.assign(settings,patch);persist();
       if(patch.uiLang&&patch.uiLang!==lang){
         const next={ru:'demo.html',uk:'demo-uk.html',en:'demo-en.html'}[patch.uiLang];
-        if(next)setTimeout(()=>location.href=next,100);
+        if(typeof next==='string')setTimeout(()=>location.href=next,100);
       }
       return text('OK');
     }
     if(path==='/touch'){
       const b=new URLSearchParams(options.body);
-      if(b.get('action')==='long')night=!nightOn(dateParts());
+      if(b.get('action')==='night')night=b.get('value')==='1';
+      else if(b.get('action')==='autoNight')night=null;
+      else if(b.get('action')==='long')night=!nightOn(dateParts());
       else touch=(touch+1)>(+val('tiles')>=3?2:1)?0:touch+1;
       return text('OK');
     }
@@ -542,7 +707,9 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
     }
     if(path==='/network'){
       const b=new URLSearchParams(options.body);
-      settings[b.get('profile')==='backup'?'backupSsid':'ssid']=b.get('ssid')||'';persist();return text(words.sample);
+      if(!networks.includes(b.get('ssid')))return text(words.sample,400);
+      if(b.get('probe')!=='1'&&(b.get('profile')!=='backup'||b.get('connect')==='1'))active=b.get('ssid');
+      settings[b.get('profile')==='backup'?'backupSsid':'ssid']=b.get('ssid')||'';persist();return text('Demo · '+active);
     }
     if(path==='/clock/time'){
       const b=new URLSearchParams(options.body);
@@ -561,12 +728,44 @@ html.viewing,html.viewing body{overflow:hidden;overscroll-behavior:none}
   });
 })();
 
-const demoLang=document.getElementById("demoLang");demoLang.value='demo-en.html';demoLang.onchange=()=>location.href=demoLang.value;document.getElementById("demoReset").onclick=()=>{try{localStorage.removeItem("pixelclock-demo-v1")}catch{}location.reload()};
+const demoLang=document.getElementById("demoLang");demoLang.value='demo-en.html';demoLang.onchange=()=>location.href=demoLang.value;document.getElementById("demoReset").onclick=()=>{try{localStorage.removeItem("pixelclock-demo-v81");sessionStorage.removeItem("pixelclock.demo81.tab")}catch{}location.reload()};
 </script><script>
+function icon80(btn,on){
+ btn.title=on?"Hide password":"Show password";
+ btn.setAttribute('aria-label',btn.title);
+ btn.setAttribute('aria-pressed',String(on));
+}
+const masks80=[];
+for(const input of document.querySelectorAll('input[type=password]')){
+ const label=input.parentElement,box=document.createElement('div'),wrap=document.createElement('span');
+ input.id=input.id||input.name+'80';label.htmlFor=input.id;
+ box.style.cssText='display:flex;flex-direction:column;justify-content:flex-end';
+ label.before(box);box.append(label,wrap);wrap.className='pw80';wrap.append(input);
+ const key=({pass80:'primary',backupPass80:'backup',hotPass:'key'})[input.id];
+ const eye=key?document.getElementById(key+'Eye'):document.createElement('button');
+ eye.type='button';eye.setAttribute('aria-controls',input.id);
+ eye.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg>';
+ wrap.append(eye);icon80(eye,false);
+ if(key)continue;
+ let timer;
+ const hide=()=>{clearTimeout(timer);input.type='password';icon80(eye,false)};
+ masks80.push(hide);
+ eye.onclick=()=>{
+  if(input.type==='text'){hide();return}
+  if(!input.value){input.focus();return}
+  input.type='text';icon80(eye,true);timer=setTimeout(hide,20000);
+ };
+ input.addEventListener('input',()=>{if(!input.value)hide()});
+ input.form.addEventListener('submit',hide);
+}
+function mask80(){masks80.forEach(h=>h())}
+window.addEventListener('pagehide',mask80);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mask80()});
+
 let manualUploading=false;
 const manualForm=document.getElementById('manualOta');
 manualForm.addEventListener('submit',e=>{
- e.preventDefault();if(manualUploading||pending22||seen22?.ghMode)return;
+ e.preventDefault();if(manualUploading||pending22||seen22?.ghMode||!authToken19)return;
  const data=new FormData(manualForm),bar=document.getElementById('manualBar'),msg=document.getElementById('manualStatus');
  const xhr=new XMLHttpRequest();manualUploading=true;bar.hidden=false;bar.value=0;
  for(const el of manualForm.elements)el.disabled=true;
@@ -583,12 +782,12 @@ manualForm.addEventListener('submit',e=>{
  };
  xhr.onload=()=>finish(xhr.status>=200&&xhr.status<300);
  xhr.onerror=()=>finish(false);xhr.onabort=()=>finish(false);
- xhr.open('POST','/ota');xhr.send(data);
+ xhr.open('POST','/ota');xhr.setRequestHeader('X-PixelClock-Token',authToken19);xhr.send(data);
 });
 let touchData=null,touchPending=false,touchTimer=0,touchDown=false,touchLong=false,touchKey='';
 const webTouch=document.getElementById('webTouch'),touchStatus=document.getElementById('touchStatus');
 function showTouch(d){
- touchData=d;
+ touchData=d;showNight67(d);
  const names=["Normal cycle","Centered clock","Clock with seconds"];
  touchStatus.textContent=(names[d.touchView]||names[0])+" · Night mode "+(d.touchNight?"on":"off")+" · Hold for 1.5 s for night mode";
  webTouch.disabled=touchPending||d.ghMode>=2;
@@ -716,7 +915,12 @@ function syncPressure(inMM){
 }
 hp.oninput=()=>syncPressure(false);hg.oninput=()=>syncPressure(true);
 
+let lastEdit79=-Infinity;
+for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,()=>{lastEdit79=performance.now()},{passive:true});
 async function request(url,options={},timeout=3000){
+ if(options.method==='POST'&&new URL(url,location.href).origin===location.origin){
+  options={...options,headers:{...options.headers,'X-PixelClock-Token':authToken19}};
+ }
  const ac=new AbortController(),id=setTimeout(()=>ac.abort(),timeout);
  try{
   const r=await fetch(url,{...options,cache:'no-store',signal:ac.signal});
@@ -917,24 +1121,181 @@ async function pushChanges(){
 form.addEventListener('input',stage);
 form.addEventListener('change',stage);
 form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);pushChanges()};
-async function saveNetwork(backup){
+const by78=id=>document.getElementById(id),apSelect77=by78('keep77'),apMsg77=by78('apMsg77'),hot78=by78('hotName'),save78=by78('hotSave');
+let apData77=null,apBusy77=false,dirty78=false;
+const errors78="Request failed. Try again later.";
+const gate81=by78('gate81'),pwd81=by78('confirm81'),err81=by78('gateErr81');
+function ask81(action,ssid,token){
+ if(gate81.open)return Promise.resolve(null);
+ return new Promise(resolve=>{
+  const submit=by78('show81');
+  function stop(value){
+   gate81.oncancel=null;document.removeEventListener('visibilitychange',away);
+   window.removeEventListener('pagehide',away);
+   by78('gateForm81').onsubmit=null;by78('cancel81').onclick=null;
+   mask80();pwd81.value='';gate81.close();resolve(value);
+  }
+  function away(){stop(null)}
+  document.addEventListener('visibilitychange',away);
+  window.addEventListener('pagehide',away);
+  by78('cancel81').onclick=away;
+  gate81.oncancel=e=>{e.preventDefault();away()};
+  err81.hidden=true;submit.disabled=false;pwd81.value='';
+  gate81.showModal();pwd81.focus();
+  by78('gateForm81').onsubmit=async e=>{
+   e.preventDefault();if(submit.disabled)return;
+   submit.disabled=true;err81.hidden=true;
+   const body=new URLSearchParams({action,ssid,token,current:pwd81.value});
+   pwd81.value='';
+   try{
+    const res=await request('/wifi/ap',{method:'POST',body},8000);
+    if(by78('cancel81').onclick!==away)return;
+    if(res.ok&&res.body){stop(res);return}
+    err81.textContent=res.body==='current'?"Check your password or try again in 30 seconds.":errors78;
+   }catch{if(by78('cancel81').onclick!==away)return;err81.textContent=errors78}
+   err81.hidden=false;submit.disabled=false;pwd81.focus();
+  };
+ });
+}
+function password78(action,name,input,flag){
+ const state=by78(action+'State'),eye=by78(action+'Eye'),ap=action==='key';
+ let timeout,seq=0,shown=false;
+ const view=document.createElement('input');
+ view.readOnly=true;view.setAttribute('aria-label',input.labels[0].textContent);view.autocomplete='off';view.style.display='none';view.spellcheck=false;
+ input.after(view);
+ function hide(){
+  seq++;clearTimeout(timeout);shown=false;view.value='';view.style.display='none';input.style.display='';input.type='password';icon80(eye,false);
+ }
+ function render(){
+  const d=apData77;if(!d)return;
+  const saved=ap||!!name.value&&name.value===d[name.name],has=saved&&d[flag];
+  input.placeholder=has?'••••••••':'';
+  state.textContent=input.value?"New password":has?"Password saved":saved&&!ap?"Open network":"Not saved";
+  eye.disabled=apBusy77||(!input.value&&(!has||!d.webToken));
+  if(view.value&&(!has||view.dataset.network!==name.value))hide();
+ }
+ eye.onclick=async()=>{
+  if(shown){hide();return}
+  const id=++seq;
+  if(input.value)input.type='text';
+  else{
+   const ssid=name.value;
+   try{
+    const res=await ask81(action,ssid,apData77.webToken);
+    if(!res)return;
+    if(id!==seq||document.hidden||name.value!==ssid||input.value)return;
+    if(!res.ok||!res.body)throw Error();
+    view.dataset.network=ssid;view.value=res.body;input.style.display='none';view.style.display='block';
+   }catch{state.textContent=errors78;return}
+  }
+  shown=true;icon80(eye,true);timeout=setTimeout(hide,20000);
+ };
+ name.addEventListener('input',()=>{hide();render()});
+ input.addEventListener('input',()=>{if(!shown||view.value)hide();render()});
+ return {hide,render};
+}
+const secrets78=[password78('primary',fields.ssid,fields.pass,'primary78'),password78('backup',fields.backupSsid,fields.backupPass,'backup78'),password78('key',hot78,by78('hotPass'),'hasKey78')];
+function hide78(){mask80();secrets78.forEach(x=>x.hide())}
+hot78.oninput=()=>dirty78=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hide78()});
+window.addEventListener('pagehide',hide78);
+hot78.closest('details').addEventListener('toggle',hide78);
+function renderAp77(d){
+ apData77=d;
+ if(!dirty78&&document.activeElement!==hot78)hot78.value=d.apName78||'';
+ secrets78.forEach(x=>x.render());
+ if(!apBusy77)apSelect77.value=d.keepAP77?'1':'0';
+ apSelect77.disabled=apBusy77||!d.webToken;save78.hidden=true;
+ by78('apStatus77').textContent=d.apIp77?(d.apFallback77?"Fallback hotspot active":"Hotspot active"):(d.keepAP77?"Hotspot unavailable":"Hotspot off");
+ const a=by78('apLink77');a.hidden=!d.apIp77;
+ if(d.apIp77)a.textContent=d.apIp77+' · Demo';
+}
+async function changeAp77(cmd){
+ if(apBusy77||!apData77)return;
+ const body=new URLSearchParams({action:cmd,token:apData77.webToken});
+ if(cmd==='save'){
+  const name=hot78.value,pw=by78('hotPass').value;
+  if(!name.trim()||new TextEncoder().encode(name).length>32||(pw&&!/^[ -~]{8,63}$/.test(pw))){apMsg77.textContent="Check network name and password";return}
+  if(apData77.apIp77&&!confirm("Reconnect to the hotspot after changing settings. Continue?"))return;
+  body.set('ssid',name);body.set('pass',pw);
+ }
+ if(cmd==='off'&&!apData77.apFallback77&&location.hostname===apData77.apIp77&&!confirm("This will disconnect you from the clock hotspot. Turn it off?")){renderAp77(apData77);return}
+ apBusy77=true;hide78();renderAp77(apData77);apMsg77.textContent='';
+ try{
+  const res=await request('/wifi/ap',{method:'POST',body},6000);
+  if(!res.ok)throw Error();
+  if(cmd==='save'){
+   apData77.apName78=body.get('ssid');dirty78=hot78.value!==apData77.apName78;
+   if(by78('hotPass').value===body.get('pass'))by78('hotPass').value='';
+   apData77.hasKey78=true;
+  }else apData77.keepAP77=cmd==='on';
+  apMsg77.textContent="Setting saved";
+ }catch{apMsg77.textContent=errors78}
+ finally{apBusy77=false;renderAp77(apData77)}
+}
+save78.onclick=()=>changeAp77('save');
+apSelect77.onchange=()=>changeAp77(apSelect77.value==='1'?'on':'off');
+const try75=document.getElementById('try75');
+let scan75=null,results75=[],until75=0;
+async function networks75(){
+ if(Date.now()<until75)return results75;
+ if(!scan75)scan75=(async()=>{
+  for(let i=0;i<16;i++){
+   const r=await request('/wifi/scan'+(i?'':'?start=1'));
+   if(r.status===200){results75=JSON.parse(r.body).sort((a,b)=>b.db-a.db);until75=Date.now()+15000;return results75}
+   if(r.status!==202)throw Error();
+   await new Promise(done=>setTimeout(done,600));
+  }
+  throw Error();
+ })().finally(()=>{scan75=null});
+ return scan75;
+}
+for(const box of document.querySelectorAll('.wifi75')){
+ const input=box.querySelector('input'),arrow=box.querySelector('button'),list=box.querySelector('.list75');
+ function close(){list.hidden=true;arrow.setAttribute('aria-expanded','false')}
+ function status(text){const hint=document.createElement('small');hint.textContent=text;list.replaceChildren(hint)}
+ async function show(){
+  list.hidden=false;arrow.setAttribute('aria-expanded','true');status("Scanning 2.4 GHz networks…");
+  try{
+   const rows=await networks75();
+   function filter(){
+    list.replaceChildren();
+    for(const row of rows){
+     const item=document.createElement('button');item.type='button';item.textContent=row.name+' · '+row.db+' dBm';
+     item.onclick=()=>{input.value=row.name;input.dispatchEvent(new Event('input',{bubbles:true}));close()};
+     list.append(item);
+    }
+    if(!list.childElementCount)status("No networks found. Enter a name manually.");
+   }
+   filter();
+  }catch{status("Scan unavailable. Try again later.")}
+ }
+ input.addEventListener('focus',show);
+ input.addEventListener('input',close);
+ arrow.onclick=()=>list.hidden?show():close();
+ box.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))close()});
+}
+const stay76=document.getElementById('stay76');
+async function saveNetwork(backup,connect=false,probe=false){
+ if(connect&&!fields.backupSsid.value){netMsg.textContent="Enter a network name.";return}
  if(!loaded||saving||staged.size){netMsg.textContent="Finish changing the other settings first.";return}
  const ssid=backup?'backupSsid':'ssid',pass=backup?'backupPass':'pass';
- wifi.disabled=wifiBackup.disabled=true;
+ wifi.disabled=wifiBackup.disabled=stay76.disabled=try75.disabled=true;
  try{
-  const body=new URLSearchParams({profile:backup?'backup':'primary',ssid:fields[ssid].value,pass:fields[pass].value});
+  const body=new URLSearchParams({probe:probe?1:0,connect:connect?1:0,profile:backup?'backup':'primary',ssid:fields[ssid].value,pass:fields[pass].value});
   const r=await request('/network',{method:'POST',body},5000);
   netMsg.textContent=r.body;
   if(r.ok){
    fields[pass].value='';
-   if(r.status===202)pendingPrimary=body.get('ssid');
+   if(r.status===202)pendingPrimary={name:body.get('ssid'),backup,probe};
    else networkEdits.delete(ssid);
   }
  }catch(err){netMsg.textContent="Check your connection and the clock’s address."}
- finally{wifi.disabled=wifiBackup.disabled=false}
+ finally{wifi.disabled=wifiBackup.disabled=stay76.disabled=try75.disabled=false}
 }
 wifi.onclick=()=>saveNetwork(false);
-wifiBackup.onclick=()=>saveNetwork(true);
+wifiBackup.onclick=()=>saveNetwork(true);try75.onclick=()=>saveNetwork(true,true,true);stay76.onclick=()=>saveNetwork(true,true);
 
 let polling=false,held=null,queuedRefresh=false;
 const networkEdits=new Set();
@@ -943,18 +1304,22 @@ const badge=document.querySelector('#link');
 const tabs=[...document.querySelectorAll('nav button')];
 const panels=[...form.querySelectorAll('section')];
 function selectTab(i,restore=false){
+ hide78();
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  panels.forEach((p,j)=>p.hidden=i!==j);
- document.querySelector('#updateBox').hidden=document.querySelector('#accessBox').hidden=i!==3;
+ for(const id of ['updateBox','accessBox','feedbackBox'])document.getElementById(id).hidden=i!==4;
  if(restore)return;
- try{sessionStorage.setItem('pixelclock.tab',String(i))}catch{}
+ try{sessionStorage.setItem('pixelclock.demo81.tab',String(i))}catch{}
  if(i===2)loadCal16();
+ if(i===4)setTimeout(loadDiag65,0);
+ if(i===1)setTimeout(loadHistory64,0);
  window.scrollTo(0,0);
  scheduleFrame();
 }
 tabs.forEach((btn,i)=>btn.onclick=()=>selectTab(i));
+window.addEventListener('hashchange',()=>{if(location.hash==='#device')selectTab(3)});
 try{
- const tab=Number(sessionStorage.getItem('pixelclock.tab'));
+ const tab=location.hash==='#device'?3:Number(sessionStorage.getItem('pixelclock.demo81.tab'));
  if(Number.isInteger(tab)&&tab>=0&&tab<tabs.length)selectTab(tab,true);
 }catch{}
 form.addEventListener('pointerdown',e=>{held=e.target});
@@ -1177,6 +1542,7 @@ function applyRemote(d){
 
   }
  }
+ syncPressure66();
  showGeometry();
  showFixedOffset();
  for(const slider of [fields.light,fields.speedMs,fields.scrollRate,fields.saveSpeed,fields.saveLevel,fields.textSpeed,fields.oledSmallLevel,fields.oledLargeLevel])slider.nextElementSibling.value=slider.value;
@@ -1223,7 +1589,7 @@ async function refresh(){
  polling=true;
  const seen=revision;
  try{
-  const r=await request('/info');
+  const r=await request('/info',!document.hidden&&performance.now()-lastEdit79<15000?{headers:{'X-Setup-Active':'1'}}:{});
   if(r.status===423){window.location.replace('/');return}
   if(!r.ok)throw Error();
   const d=JSON.parse(r.body);
@@ -1231,15 +1597,22 @@ async function refresh(){
   
   matrixFps.textContent=Number.isFinite(d.matrixFps)?'· '+fpsFormat.format(d.matrixFps)+" fps":"· — fps";
   badge.textContent='● DEMO';badge.classList.add('online');
+
   document.querySelector('#netName').textContent=d.activeSsid||(d.ssid||d.backupSsid?"Disconnected":"Not configured");
-  if(pendingPrimary!==null&&d.primaryWifiTest>=2){
+  if(pendingPrimary!==null&&d.primaryWifiTest>=2&&!!d.wifiTestSlot===pendingPrimary.backup){
+   if(pendingPrimary.backup){
+    netMsg.textContent=d.primaryWifiTest===2?"Connected to the additional network":"Connection failed. Check the name and password.";
+    if(pendingPrimary.probe&&d.primaryWifiTest===2&&d.testedIp76)netMsg.textContent="Test passed · additional network IP "+d.testedIp76+' · '+d.activeSsid;
+    if(d.primaryWifiTest===2&&fields.backupSsid.value===pendingPrimary.name&&!fields.backupPass.value)networkEdits.delete('backupSsid');
+   }else{
    netMsg.textContent=d.primaryWifiTest===2?"Primary network saved":"Primary network settings were not saved. Check the name and password.";
-   if(d.primaryWifiTest===2&&fields.ssid.value===pendingPrimary&&!fields.pass.value)networkEdits.delete('ssid');
+   if(d.primaryWifiTest===2&&fields.ssid.value===pendingPrimary.name&&!fields.pass.value)networkEdits.delete('ssid');
+   }
    pendingPrimary=null;
   }
   document.querySelector('#statusline').textContent=d.status;
   if(loaded&&bootTag!==d.bootTag){window.location.reload();return}
-  show22(d);showTouch(d);
+  show22(d);showTouch(d);showTools65(d);showClimate64(d);
   const ver=document.querySelector('#fwLabel');
   if(ver){ver.textContent=d.firmware||'—';ver.title=d.build||'';}
   document.querySelector('#raw').textContent="Raw readings · "+(d.raw||"no readings");
@@ -1247,8 +1620,8 @@ async function refresh(){
   showClock47(d);
   document.querySelector('#probeLine').textContent='I²C · '+(d.probe||'—');
   document.querySelector('#luxline').textContent=d.luxText||'';
-  applyRemote(d);
-  if(!loaded){bootTag=d.bootTag;loaded=true;wifi.disabled=wifiBackup.disabled=false}
+  applyRemote(d);renderAp77(d);
+  if(!loaded){bootTag=d.bootTag;loaded=true;wifi.disabled=wifiBackup.disabled=stay76.disabled=try75.disabled=false}
  }catch(err){
   matrixFps.textContent="· — fps";
   badge.classList.remove('online');badge.textContent='● DEMO';
@@ -1327,4 +1700,250 @@ async function readFrame(){
 document.addEventListener('visibilitychange',()=>scheduleFrame());
 refresh();setInterval(refresh,1000);scheduleFrame();;
 
+let historyRows64=[],historyBusy64=false,historyLast64=0,historyMM64=false,historyEnd64=Date.now()/1000;
+const range64=document.getElementById('historyRange64');
+const charts64=[...document.querySelectorAll('.climateChart64')];
+function chart64(canvas,rows,field){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ const left=51,right=w-10,top=12,bottom=h-29;
+ if(right<=left||bottom<=top)return;
+ const values=rows.map(r=>r[field]).filter(Number.isFinite);
+ if(!values.length)return;
+ let lo=Math.min(...values),hi=Math.max(...values);
+ const pad=Math.max((hi-lo)*.12,field===2 ? .5 : 1);
+ lo-=pad;hi+=pad;
+ const end=historyEnd64,start=end-Number(range64.value)*3600;
+ const x=t=>left+(t-start)/(end-start)*(right-left);
+ const y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+ ctx.font='11px system-ui';ctx.lineWidth=1;ctx.textBaseline='middle';
+ for(let i=0;i<=4;i++){
+  const v=lo+(hi-lo)*i/4,yy=y(v);
+  ctx.strokeStyle='#314357';ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();
+  ctx.fillStyle='#9fb4cc';ctx.textAlign='right';ctx.fillText(v.toFixed(1),left-5,yy);
+ }
+ const fmt=new Intl.DateTimeFormat(document.documentElement.lang,{hour:'2-digit',minute:'2-digit',...(Number(range64.value)>24?{day:'2-digit',month:'2-digit'}:{})});
+ for(let i=0;i<=2;i++){
+  const xx=left+(right-left)*i/2;
+  ctx.textAlign=i===0?'left':i===2?'right':'center';
+  ctx.fillText(fmt.format(new Date((start+(end-start)*i/2)*1000)),xx,h-12);
+ }
+ ctx.strokeStyle=canvas.dataset.color;ctx.fillStyle=canvas.dataset.color;ctx.lineWidth=2;
+ let prev=null;
+ ctx.beginPath();
+ for(const r of rows){
+  const v=r[field];if(!Number.isFinite(v)||r[0]<start||r[0]>end){prev=null;continue}
+  const xx=x(r[0]),yy=y(v);
+  if(prev&&r[0]-prev<=660)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+  prev=r[0];
+ }
+ ctx.stroke();
+ for(const r of rows)if(Number.isFinite(r[field])&&r[0]>=start&&r[0]<=end){
+  ctx.beginPath();ctx.arc(x(r[0]),y(r[field]),values.length<20?2.5:1,0,Math.PI*2);ctx.fill();
+ }
+}
+function redrawHistory64(){
+ charts64.forEach((c,i)=>{
+  const rows=historyRows64.map(r=>[r[0],r[1],r[2],historyMM64?r[3]*.75006168:r[3]]);
+  chart64(c,rows,i+1);
+ });
+}
+async function loadHistory64(){
+ if(document.hidden||panels[1].hidden||!document.getElementById('historyFold64').open||historyBusy64)return;
+ const hours=range64.value;
+ historyBusy64=true;
+ try{
+  const r=await fetch('/history?hours='+hours,{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const now=Number(r.headers.get('X-Climate-Now'));
+  if(now>1700000000)historyEnd64=now;
+  const b=await r.arrayBuffer(),v=new DataView(b),rows=[];
+  if(b.byteLength%12)throw Error();
+  for(let i=0;i<b.byteLength;i+=12){
+   const rh=v.getUint16(i+6,true);
+   rows.push([v.getUint32(i,true),v.getInt16(i+4,true)/10,rh===65535?NaN:rh/10,v.getUint16(i+8,true)/10]);
+  }
+  if(hours!==range64.value)return;
+  historyRows64=rows;historyLast64=Date.now();
+  document.getElementById('historyEmpty64').hidden=rows.length>1;
+  document.getElementById('historyError64').hidden=true;
+  redrawHistory64();
+ }catch{
+  document.getElementById('historyError64').hidden=false;
+ }finally{
+  historyBusy64=false;
+  if(hours!==range64.value)setTimeout(loadHistory64,0);
+ }
+}
+range64.addEventListener('change',()=>{historyRows64=[];redrawHistory64();loadHistory64()});
+window.addEventListener('resize',redrawHistory64);
+setInterval(()=>{if(Date.now()-historyLast64>60000)loadHistory64()},15000);
+function showClimate64(d){
+ document.getElementById('dewValue64').textContent=Number.isFinite(d.dewPoint)?d.dewPoint.toFixed(1)+' °C':'—';
+ document.getElementById('historyRam64').hidden=d.historyPersistent!==false;
+ const mm=Number(d.mm)===1;
+ if(mm!==historyMM64){
+  historyMM64=mm;document.getElementById('historyUnit64').textContent=pressureUnit66();redrawHistory64();
+ }
+ if(!panels[1].hidden&&!historyLast64)loadHistory64();
+}
+
+let toolsToken65='',diagBusy65=false,backupBusy65=false;
+const by65=id=>document.getElementById(id);
+const msg65=id=>by65('msg65'+id).textContent;
+function showTools65(d){toolsToken65=d.webToken||'';by65('alertStatus65').textContent=d.alertStatus||'—';}
+async function loadDiag65(){
+ if(document.hidden||panels[4].hidden||diagBusy65)return;
+ diagBusy65=true;
+ try{
+  const r=await fetch('/diagnostics',{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const d=await r.json(),kib=n=>Number.isFinite(n)?(n/1024).toFixed(1)+' KiB':'—';
+  const secs=Math.floor(d.uptime||0),pad=n=>String(n).padStart(2,'0');
+  const values={
+   uptime:Math.floor(secs/86400)+' d '+pad(Math.floor(secs/3600)%24)+':'+pad(Math.floor(secs/60)%60)+':'+pad(secs%60),
+   chip:d.chip+' · '+d.cores+' cores · '+d.cpu+' MHz',reset:d.reset,
+   heap:kib(d.heap)+' / '+kib(d.minHeap),largest:kib(d.maxHeap),
+   psram:kib(d.freePsram)+' / '+kib(d.psram),
+   flash:kib(d.sketch)+' / '+kib(d.otaFree),
+   wifi:d.wifi?d.ip+' · '+d.rssi+' dBm':'—',
+   fps:Number.isFinite(d.fps)?d.fps.toFixed(1):'—',
+   sensor:d.sensor?'OK':'—',oled:(d.smallOled?'OK':'—')+' / '+(d.largeOled?'OK':'—'),
+   storage:d.historyStorage?(d.repaired79?"Records recovered: "+d.salvaged79:'OK'):'RAM',
+   denied:String(d.denied79)+(d.cool79?" · Paused":''),
+   retry:d.hold79?"Paused during setup":"Auto"
+  };
+  for(const [k,v] of Object.entries(values))by65('diag65'+k).textContent=v;
+  by65('diagStatus65').textContent='';
+ }catch{by65('diagStatus65').textContent=msg65('Error')}
+ finally{diagBusy65=false}
+}
+async function settle65(){
+ for(let i=0;i<60;i++){
+  if(!saving&&!staged.size)return;
+  if(!saving&&staged.size)await pushChanges();
+  await new Promise(r=>setTimeout(r,100));
+ }
+ throw Error();
+}
+async function getBackup65(){
+ const r=await fetch('/backup',{cache:'no-store'});
+ if(!r.ok)throw Error();
+ const d=await r.json();
+ if(d.format!=='PixelClock-settings'||d.schema!==1||!Array.isArray(d.allowed))throw Error();
+ return d;
+}
+by65('export65').onclick=async()=>{
+ if(backupBusy65)return;
+ backupBusy65=true;
+ try{
+  await settle65();
+  const d=await getBackup65();delete d.allowed;
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='PixelClock-demo81.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  by65('backupStatus65').textContent=msg65('Exported');
+ }catch{by65('backupStatus65').textContent=msg65('Error')}
+ finally{backupBusy65=false}
+};
+by65('import65').onclick=()=>by65('file65').click();
+by65('file65').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';
+ if(!f||backupBusy65)return;
+ backupBusy65=true;
+ try{
+  if(f.size>32768)throw Error();
+  const d=JSON.parse(await f.text()),current=await getBackup65();
+  if(d.format!==current.format||d.schema!==1||!d.settings||typeof d.settings!=='object'||Array.isArray(d.settings))throw Error();
+  const allowed=new Set(current.allowed),entries=Object.entries(d.settings);
+  if(!entries.length||entries.some(([k,v])=>!allowed.has(k)||typeof v!=='string'||v.length>32))throw Error();
+  if(!confirm(msg65('Confirm')))return;
+  await settle65();
+  if(!toolsToken65)throw Error();
+  const body=new URLSearchParams(entries);
+  body.set('token',toolsToken65);body.set('commit','1');
+  const r=await fetch('/restore-settings',{method:'POST',body,cache:'no-store'});
+  if(!r.ok)throw Error();
+  by65('backupStatus65').textContent=msg65('Imported');
+  await refresh(false);
+ }catch{by65('backupStatus65').textContent=msg65('Invalid')}
+ finally{backupBusy65=false}
+};
+by65('diagRefresh65').onclick=loadDiag65;
+setInterval(loadDiag65,10000);
+
+let pressureMm66=null;
+const pressureFactor66=0.75006168;
+function pressureUnit66(){
+ const select=fields.mm;
+ return select.options[select.selectedIndex]?.textContent.trim()||'hPa';
+}
+function syncPressure66(){
+ const mm=fields.mm.value==='1',changed=pressureMm66!==mm;
+ pressureMm66=mm;
+ const factor=mm?pressureFactor66:1;
+ for(const el of document.querySelectorAll('.alertUnit66'))el.textContent=pressureUnit66();
+ document.getElementById('historyUnit64').textContent=pressureUnit66();
+ for(const key of ['alPLo','alPHi']){
+  const view=document.getElementById(key+'View');
+  view.min=String(Number((300*factor).toFixed(2)));
+  view.max=String(Number((1100*factor).toFixed(2)));
+  if(changed||document.activeElement!==view){
+   view.value=String(Number((Number(fields[key].value)*factor).toFixed(2)));
+  }
+ }
+}
+for(const key of ['alPLo','alPHi']){
+ const view=document.getElementById(key+'View');
+ view.addEventListener('input',()=>{
+  const factor=pressureMm66?pressureFactor66:1;
+  const hpa=view.valueAsNumber/factor;
+  if(!view.validity.valid||!Number.isFinite(hpa))return;
+  fields[key].value=String(Number(Math.max(300,Math.min(1100,hpa)).toFixed(2)));
+  fields[key].dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ view.addEventListener('blur',()=>syncPressure66());
+}
+fields.mm.addEventListener('input',syncPressure66);
+document.getElementById('historyFold64').addEventListener('toggle',()=>{
+ if(document.getElementById('historyFold64').open){redrawHistory64();loadHistory64();}
+});
+syncPressure66();
+
+let nightPending67=false;
+const nightNow67=document.getElementById('nightNow67');
+const nightAuto67=document.getElementById('nightAuto67');
+const text67=id=>document.getElementById('text67'+id).textContent;
+function showNight67(d){
+ if(!nightPending67)nightNow67.value=d.touchNight?'1':'0';
+ nightNow67.disabled=nightPending67||d.ghMode>=2;
+ nightAuto67.disabled=nightPending67||d.ghMode>=2||d.nightOverride<0;
+ document.getElementById('nightSource67').textContent=text67(d.nightOverride<0?'Schedule':'Manual');
+}
+async function setNight67(action,value){
+ if(nightPending67||!touchData?.webToken)return;
+ nightPending67=true;nightNow67.disabled=nightAuto67.disabled=true;
+ const status=document.getElementById('nightStatus67');status.textContent='';
+ try{
+  const body=new URLSearchParams({token:touchData.webToken,action});
+  if(action==='night')body.set('value',value);
+  const r=await request('/touch',{method:'POST',body},10000);
+  if(!r.ok)throw Error();
+  if(touchData){
+   touchData={...touchData,nightOverride:action==='autoNight'?-1:Number(value)};
+   if(action==='night')touchData.touchNight=value==='1';
+  }
+  await refresh();
+ }catch{status.textContent=text67('NightError')}
+ finally{
+  nightPending67=false;
+  if(touchData)showNight67(touchData);
+ }
+}
+nightNow67.addEventListener('change',()=>setNight67('night',nightNow67.value));
+nightAuto67.addEventListener('click',()=>setNight67('autoNight'));
 </script></html>
