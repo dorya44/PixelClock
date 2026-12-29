@@ -28,7 +28,7 @@
 
 ## Виджет Windows
 
-[Установщик fix18](https://dorya44.github.io/PixelClock/PixelClock-Setup.exe) · [Переносная версия ZIP](https://dorya44.github.io/PixelClock/PixelClock-Widget.zip)
+[Установщик fix19](https://dorya44.github.io/PixelClock/PixelClock-Setup.exe) · [Переносная версия ZIP](https://dorya44.github.io/PixelClock/PixelClock-Widget.zip)
 
 Для отправки сообщений на Plus 81 обновите старый виджет до fix14 или новее. В настройках подключения укажите адрес часов и данные входа в веб-интерфейс.
 
